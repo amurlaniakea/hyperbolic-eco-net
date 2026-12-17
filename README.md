@@ -1,6 +1,6 @@
 # Hyperbolic Eco-Net Lab
 
-[![tests](https://github.com/amurlaniakea/hyperbolic-eco-net/actions/workflows/tests.yml/badge.svg)](https://github.com/amurlaniakea/hyperbolic-eco-net/actions/workflows/tests.yml) ![licencia](https://img.shields.io/badge/licencia-AGPL--3.0--or--later-blue) [![demo](https://img.shields.io/badge/demo-GitHub%20Pages-0ea5e9)](https://amurlaniakea.github.io/hyperbolic-eco-net/)
+[![tests](https://github.com/amurlaniakea/hyperbolic-eco-net/actions/workflows/tests.yml/badge.svg)](https://github.com/amurlaniakea/hyperbolic-eco-net/actions/workflows/tests.yml) ![licencia](https://img.shields.io/badge/licencia-AGPL--3.0--or--later-blue) [![demo](https://img.shields.io/badge/demo-GitHub%20Pages-0ea5e9)](https://amurlaniakea.github.io/hyperbolic-eco-net/) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25343459.svg)](https://doi.org/10.5281/zenodo.25343459)
 
 Laboratorio de una **red ecológica en el plano hiperbólico** (disco de Poincaré) con **ciclo día/noche**: la luz controla qué enlaces entre nodos aparecen. Incluye una página interactiva sin dependencias y un paquete Python reproducible.
 
@@ -90,7 +90,7 @@ Título, autores, revista y páginas o arXiv de estas referencias se comprobaron
 
 ## Cómo citar
 
-Ver `CITATION.cff`. DOI de Zenodo: pendiente.
+Ver `CITATION.cff`. DOI: [10.5281/zenodo.25343460](https://doi.org/10.5281/zenodo.25343460) (versión v0.2.0) · [10.5281/zenodo.25343459](https://doi.org/10.5281/zenodo.25343459) (todas las versiones; apunta siempre a la última)
 
 ## Licencia
 
