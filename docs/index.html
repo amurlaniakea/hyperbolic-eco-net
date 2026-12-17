@@ -2025,5 +2025,29 @@ cd hyperbolic-eco-net
       });
     });
   </script>
+
+<section class="didactic-guide" style="max-width:960px;margin:2rem auto;padding:1.25rem;border:1px solid #1e293b;border-radius:10px;background:#090d16;color:#e2e8f0;line-height:1.6;">
+  <h2 style="margin-top:0;color:#00f3ff;font-size:1.15rem;">Qué ves en el disco de Poincaré y qué pretende explicar</h2>
+  <p>El disco de Poincaré proyecta el plano hiperbólico de curvatura negativa constante (<em>K</em> = −1) en un círculo unidad. El borde exterior representa el infinito métrico: acercarse al borde implica recorrer distancias hiperbólicas mayores y acceder a un área que crece exponencialmente con el radio <em>r</em>.</p>
+  <ul>
+    <li><strong>Centro vs. periferia (radio <em>r</em>):</strong> El núcleo central agrupa nodos de alta jerarquía o flujo energético global, mientras que hacia la periferia se concentra mayor espacio métrico donde caben más micro-nodos y sucesos locales.</li>
+    <li><strong>Proximidad ecológica (ángulo <em>θ</em>):</strong> Los nodos en sectores angulares cercanos comparten afinidad ecológica; los arcos geodésicos conectan pares cercanos en distancia hiperbólica <em>x<sub>ij</sub></em>.</li>
+    <li><strong>Ciclo día/noche (<em>L(t)</em> y <em>T<sub>eff</sub>(t)</em>):</strong> La luminosidad normalizada <em>L(t)</em> regula la temperatura efectiva <em>T<sub>eff</sub>(t)</em>, modulando la probabilidad de conexión <em>p<sub>ij</sub>(t)</em> y la activación local a lo largo de 24 horas.</li>
+  </ul>
+  <p style="font-size:0.9rem;color:#94a3b8;margin-bottom:0;"><strong>Alcance del modelo:</strong> Maqueta matemática y computacional mínima para explorar hipótesis sobre geometría latente, escalas y ritmos diurnos; no sustituye datos empíricos de campo.</p>
+</section>
+<details style="max-width:960px;margin:1rem auto 2.5rem;padding:1rem 1.25rem;border:1px solid #1e293b;border-radius:10px;background:#090d16;color:#e2e8f0;">
+  <summary style="cursor:pointer;font-weight:600;color:#a855f7;">Arquitectura del repositorio y módulos (desplegar)</summary>
+  <div style="margin-top:0.85rem;line-height:1.6;">
+    <p>Combina esta vista previa autocontenida en <code>docs/index.html</code> con el paquete reproducible en Python bajo <code>src/eco_hyperbolic/</code>:</p>
+    <ul>
+      <li><code>src/eco_hyperbolic/geometry.py</code>: área hiperbólica, distancia por ley del coseno, proyección al disco y muestreo radial.</li>
+      <li><code>src/eco_hyperbolic/diel_thermodynamics.py</code>: ciclo solar <em>L(t)</em>, temperatura efectiva <em>T<sub>eff</sub>(t)</em>, tasa de eventos y probabilidad de enlace.</li>
+      <li><code>src/eco_hyperbolic/network_dynamics.py</code>: estratos (solar, regional, periférico) y muestreo de grafos temporales con <code>networkx</code>.</li>
+      <li><code>src/eco_hyperbolic/viz.py</code>: trazado de arcos geodésicos ortogonales al borde en el disco de Poincaré.</li>
+      <li><code>experiments/</code> y <code>tests/</code>: scripts de simulación y pruebas unitarias.</li>
+    </ul>
+  </div>
+</details>
 </body>
 </html>
