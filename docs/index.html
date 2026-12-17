@@ -552,6 +552,48 @@
       gap: 0.3rem;
     }
 
+    /* Guía didáctica y secciones plegables */
+    section.guide { display: flex; flex-direction: column; gap: 0.6rem; }
+    .guide-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
+    .guide-title { font-size: 1.05rem; color: var(--accent-cyan); margin: 0; }
+    .guide-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .guide-lead { font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary); margin: 0; }
+    details.fold {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+    details.fold > summary {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      cursor: pointer;
+      user-select: none;
+    }
+    details.repo-fold > summary { color: var(--accent-purple); }
+    details.fold > .fold-body {
+      margin-top: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      line-height: 1.6;
+    }
+    details.fold .fold-body p { margin: 0; }
+    details.fold .fold-body ul { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; }
+    .fx {
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      color: var(--accent-gold);
+      background: var(--bg-tertiary);
+      padding: 0.05rem 0.35rem;
+      border-radius: 0.3rem;
+      white-space: normal;
+    }
+
     footer {
       border-top: 1px solid var(--border-subtle);
       background: var(--bg-secondary);
@@ -790,52 +832,44 @@
       </div>
     </section>
 
-    <!-- GitHub Repository Blueprint & Reproducible Export -->
-    <section class="card">
-      <div class="card-header">
-        <div class="card-title">
-          <span>📦</span>
-          <span data-i18n="repoTitle">Arquitectura del Repositorio GitHub & Exportación Reproducible</span>
-        </div>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <button class="btn" id="btnExportJSON">⬇ JSON Snapshot</button>
-          <button class="btn" id="btnExportCSV">⬇ CSV Diel Series</button>
-          <button class="btn" id="btnCopyTree">⎘ <span data-i18n="btnCopyTree">Copiar Estructura</span></button>
+    <!-- Guía didáctica (trilingüe, secciones plegables) -->
+    <section class="guide" id="guide">
+      <div class="guide-head">
+        <h2 class="guide-title" data-i18n="guideTitle">Guía didáctica: cómo leer este laboratorio</h2>
+        <div class="guide-actions">
+          <button class="btn" id="btnGuideOpen" data-i18n="guideOpenAll">Desplegar todo</button>
+          <button class="btn" id="btnGuideClose" data-i18n="guideCloseAll">Plegar todo</button>
         </div>
       </div>
-
-      <div class="repo-grid">
-        <pre class="code-tree" id="repoTreeText">hyperbolic-eco-net/
-├── LICENSE                      # MIT Open Source License
-├── CITATION.cff                 # Metadatos de citación científica
-├── pyproject.toml               # Configuración Python (numpy, scipy, networkx, matplotlib)
-├── README.md                    # Documentación teórica y guía de experimentos
-├── docs/
-│   └── index.html               # Esta aplicación web interactiva (GitHub Pages 0-deps)
-├── src/
-│   └── eco_hyperbolic/
-│       ├── __init__.py
-│       ├── geometry.py          # Métrica H², ley hiperbólica del coseno y disco de Poincaré
-│       ├── diel_thermodynamics.py # Ciclo solar L(t), T_eff(t) y probabilidad Fermi-Dirac p_ij(t)
-│       ├── network_dynamics.py  # Generación radial sinh(αr), tasas λ_area y percolación BFS
-│       └── viz.py               # Visualización científica en disco de Poincaré
-├── experiments/
-│   ├── 01_radial_event_scaling.py
-│   ├── 02_diel_connectivity_cycle.py
-│   └── 03_interactive_poincare_ecosystem.py
-└── tests/
-    └── test_geometry.py         # Verificación numérica de invariantes métricos H²</pre>
-
-        <div style="display:flex; flex-direction:column; gap:0.65rem; justify-content:space-between;">
-          <div style="font-size:0.84rem; color:var(--text-secondary); line-height:1.55;" data-i18n="repoDesc">
-            Esta vista previa ejecuta exactamente el mismo núcleo matemático propuesto para el repositorio Python, compilado a JavaScript nativo sin dependencias externas para despliegue directo en GitHub Pages (/docs). Puedes exportar los datos de la simulación actual en JSON o CSV para contrastarlos con los scripts de Python.
-          </div>
-          <pre class="code-tree"># Despliegue local o GitHub Pages:
-git clone https://github.com/amurlaniakea/hyperbolic-eco-net.git
-cd hyperbolic-eco-net
-# Abrir docs/index.html directamente en el navegador o activar GitHub Pages en /docs</pre>
-        </div>
-      </div>
+      <p class="guide-lead" data-i18n="guideLead" data-i18n-html>Este laboratorio coloca un ecosistema ficticio sobre el <strong>plano hiperbólico</strong> y deja que el ciclo día/noche decida qué conexiones aparecen. Las siete secciones siguientes van de lo geométrico a lo ecológico; despliega las que necesites. Es una maqueta para explorar hipótesis, no una medición.</p>
+      <details class="fold" open>
+        <summary data-i18n="g1T">1 · El disco de Poincaré: un plano infinito dentro de un círculo</summary>
+        <div class="fold-body" data-i18n="g1B" data-i18n-html><p>El plano hiperbólico tiene curvatura negativa constante (<em>K</em> = −1): el espacio «se abre» más deprisa que el plano euclídeo. Para verlo entero en una pantalla se proyecta en un círculo unidad, el <strong>disco de Poincaré</strong>, donde un punto a distancia hiperbólica <em>r</em> del centro se dibuja a distancia <span class="fx">tanh(r/2)</span>.</p><p>El borde del círculo representa el infinito y nunca se alcanza. Cerca del borde las distancias dibujadas se comprimen mucho, así que dos puntos que parecen casi pegados pueden estar muy lejos en realidad. Un círculo de radio <em>r</em> tiene longitud <span class="fx">2π·sinh r</span> y área <span class="fx">2π·(cosh r − 1)</span>: ambas crecen de forma exponencial, no polinómica.</p></div>
+      </details>
+      <details class="fold">
+        <summary data-i18n="g2T">2 · El radio r: jerarquía y flujo de energía</summary>
+        <div class="fold-body" data-i18n="g2B" data-i18n-html><p>En este modelo la distancia al centro codifica una <strong>escala jerárquica</strong>. En el centro (<em>r</em> = 0) está el nodo solar, que representa la entrada global de energía; a su alrededor, los nodos <strong>regionales</strong> (1,2 ≤ <em>r</em> ≤ 2,55) y, hacia el borde, los <strong>micro-nodos periféricos</strong> (<em>r</em> ≥ 2,6), muy numerosos y locales.</p><p>Como el área crece exponencialmente con <em>r</em>, la periferia tiene «sitio» para muchísimos más nodos y sucesos que el núcleo. Los nodos periféricos se sortean con densidad proporcional a <span class="fx">sinh(α·r)</span>; el control <em>α</em> decide cuánto se amontonan hacia el borde.</p><p><em>Ojo:</em> que el radio sea «jerarquía energética» es una interpretación que se supone, no algo que el modelo demuestre.</p></div>
+      </details>
+      <details class="fold">
+        <summary data-i18n="g3T">3 · El ángulo θ: proximidad ecológica</summary>
+        <div class="fold-body" data-i18n="g3B" data-i18n-html><p>El ángulo sitúa a cada nodo en un «sector» del ecosistema. Dos nodos con ángulos parecidos se consideran ecológicamente cercanos (hábitat, nicho o función similares); con ángulos opuestos, lejanos. Es una coordenada <em>latente</em>: no se mide, se asigna al azar (salvo los nodos regionales, repartidos de forma casi uniforme).</p><p>Radio y ángulo juntos dan la posición completa. Lo que importa no es la posición en sí, sino la <strong>distancia</strong> entre dos nodos, que depende de las dos coordenadas a la vez.</p></div>
+      </details>
+      <details class="fold">
+        <summary data-i18n="g4T">4 · Distancia hiperbólica y geodésicas</summary>
+        <div class="fold-body" data-i18n="g4B" data-i18n-html><p>La distancia entre dos nodos sale de la ley hiperbólica del coseno:</p><p><span class="fx">x<sub>ij</sub> = arccosh( cosh r<sub>i</sub>·cosh r<sub>j</sub> − sinh r<sub>i</sub>·sinh r<sub>j</sub>·cos Δθ )</span></p><p>Las líneas «rectas» del plano hiperbólico (<strong>geodésicas</strong>) se dibujan en el disco como arcos de circunferencia perpendiculares al borde, o como diámetros si pasan por el centro. Se curvan hacia el centro: ir de un extremo a otro pasando cerca del núcleo suele ser más corto que bordear por fuera, y por eso el nodo central funciona como un concentrador natural, igual que en un árbol jerárquico.</p></div>
+      </details>
+      <details class="fold">
+        <summary data-i18n="g5T">5 · El ciclo día/noche: L(t), T_eff(t) y μ(t)</summary>
+        <div class="fold-body" data-i18n="g5B" data-i18n-html><p>La luminosidad es <span class="fx">L(t) = máx(0, sen(2π·(t − 6)/24))</span>: amanece a las 6:00, alcanza el máximo a las 12:00 y vale 0 desde las 18:00 hasta las 6:00. Esa luz gobierna la probabilidad de que dos nodos estén conectados:</p><p><span class="fx">p<sub>ij</sub>(t) = 1 / (1 + exp((x<sub>ij</sub> − μ(t)) / T<sub>eff</sub>(t)))</span></p><ul><li><strong>μ(t) = μ<sub>noche</sub> + A·L(t)</strong> (por defecto 2,15 + 1,35·<em>L</em>) es el <em>alcance</em>: hasta qué distancia es probable conectar. De día crece; de noche las interacciones se localizan. Los enlaces con el nodo solar reciben además un refuerzo de +0,65·<em>L</em>.</li><li><strong>T<sub>eff</sub>(t) = T<sub>mín</sub> + ΔT·L(t)</strong> es la «temperatura» efectiva: con T baja el umbral es nítido (solo conectan los pares cercanos); con T alta aparecen enlaces largos casi aleatorios.</li></ul><p>Resultado esperado: de día la red es más densa y conexa; de noche se fragmenta en grupos locales.</p></div>
+      </details>
+      <details class="fold">
+        <summary data-i18n="g6T">6 · Cómo leer los experimentos y los indicadores</summary>
+        <div class="fold-body" data-i18n="g6B" data-i18n-html><ul><li><strong>Exp. 3 · Disco interactivo:</strong> mueve la hora y observa cómo aparecen y desaparecen enlaces; pasa el ratón sobre un nodo para ver su radio, su grado y su tasa de eventos. Los destellos son micro-sucesos locales.</li><li><strong>Exp. 1 · Escalado radial:</strong> compara el crecimiento exponencial del área con la tasa de eventos supuesta (en escala logarítmica, una recta es un crecimiento exponencial).</li><li><strong>Exp. 2 · Ciclo día/noche:</strong> serie temporal de la densidad de enlaces y de la fracción del componente gigante <em>S₁/N</em> (el mayor grupo conectado dividido por el número de nodos: 100 % es una red conexa; valores bajos indican fragmentación).</li><li><strong>⟨k⟩</strong> es el grado medio (enlaces por nodo) y <strong>A(R<sub>máx</sub>)</strong> el área hiperbólica total disponible.</li></ul></div>
+      </details>
+      <details class="fold">
+        <summary data-i18n="g7T">7 · Qué no demuestra este modelo</summary>
+        <div class="fold-body" data-i18n="g7B" data-i18n-html><ul><li>No usa datos de campo: es una maqueta matemática para formular hipótesis.</li><li>«Temperatura» y «alcance» son parámetros efectivos inspirados en la física estadística, no una termodinámica completa: no hay conservación de energía ni flujo energético simulado.</li><li>La tasa de eventos por tramos (núcleo ligado a la luz, periferia con base nocturna) es una suposición.</li><li>La probabilidad usa (<em>x</em> − μ)/T, sin el factor ½ de Krioukov et al. (2010), así que T no es directamente comparable con la de ese artículo.</li><li>Con pocos nodos (75 por defecto) los resultados cambian de una red a otra; para sacar conclusiones hay que promediar muchas redes, como hace el paquete Python.</li></ul></div>
+      </details>
     </section>
 
     <!-- Epistemological Honesty & Peer-Reviewed References -->
@@ -851,6 +885,54 @@ cd hyperbolic-eco-net
           <li>Brown, J. H., Gillooly, J. F., Allen, A. P., Savage, V. M., &amp; West, G. B. (2004). Toward a metabolic theory of ecology. <em>Ecology</em>, 85(7), 1771–1789. DOI: 10.1890/03-9000</li>
           <li>Blonder, B., Wey, T. W., Dornhaus, A., James, R., &amp; Sih, A. (2012). Temporal dynamics and network analysis. <em>Methods in Ecology and Evolution</em>, 3(6), 958–972. DOI: 10.1111/j.2041-210X.2012.00236.x</li>
         </ul>
+      </div>
+    </details>
+
+    <!-- Arquitectura del repositorio y exportación (plegada) -->
+    <details class="fold repo-fold" id="repoFold">
+      <summary>📦 <span data-i18n="repoTitle">Arquitectura del Repositorio GitHub &amp; Exportación Reproducible</span></summary>
+      <div class="fold-body">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn" id="btnExportJSON">⬇ JSON Snapshot</button>
+          <button class="btn" id="btnExportCSV">⬇ CSV Diel Series</button>
+          <button class="btn" id="btnCopyTree">⎘ <span data-i18n="btnCopyTree">Copiar Estructura</span></button>
+        </div>
+        <div class="repo-grid">
+        <pre class="code-tree" id="repoTreeText">hyperbolic-eco-net/
+├── LICENSE                      # AGPL-3.0-or-later
+├── CITATION.cff                 # Metadatos de citación
+├── pyproject.toml               # Paquete Python (numpy, networkx, matplotlib)
+├── README.md                    # Teoría, instalación y experimentos
+├── .github/workflows/tests.yml  # CI (unittest)
+├── docs/
+│   └── index.html               # Esta aplicación web (GitHub Pages, 0 dependencias)
+├── src/eco_hyperbolic/
+│   ├── geometry.py              # Métrica H², ley del coseno, disco de Poincaré, muestreo sinh
+│   ├── diel_thermodynamics.py   # L(t), T_eff(t), μ(t), p_ij(t), tasa de eventos
+│   ├── network_dynamics.py      # Capas solar/regional/periférica y grafos por hora
+│   └── viz.py                   # Disco de Poincaré con geodésicas
+├── experiments/
+│   ├── 01_radial_event_scaling.py
+│   ├── 02_diel_connectivity_cycle.py
+│   ├── 03_interactive_poincare_ecosystem.py
+│   └── 04_percolation_sweep.py
+├── outputs/                     # Figuras generadas
+└── tests/                       # Geometría, modelo, paridad con la web y geodésicas</pre>
+
+        <div style="display:flex; flex-direction:column; gap:0.65rem; justify-content:space-between;">
+          <div style="font-size:0.84rem; color:var(--text-secondary); line-height:1.55;" data-i18n="repoDesc">
+            Esta vista previa ejecuta exactamente el mismo núcleo matemático propuesto para el repositorio Python, compilado a JavaScript nativo sin dependencias externas para despliegue directo en GitHub Pages (/docs). Puedes exportar los datos de la simulación actual en JSON o CSV para contrastarlos con los scripts de Python.
+          </div>
+          <pre class="code-tree"># Despliegue local o GitHub Pages:
+git clone https://github.com/amurlaniakea/hyperbolic-eco-net.git
+cd hyperbolic-eco-net
+# Abrir docs/index.html directamente en el navegador o activar GitHub Pages en /docs
+# Núcleo Python (opcional):
+python3 -m pip install -e .
+python3 -m unittest discover -s tests
+python3 experiments/02_diel_connectivity_cycle.py</pre>
+        </div>
+      </div>
       </div>
     </details>
   </main>
@@ -919,7 +1001,25 @@ cd hyperbolic-eco-net
         exp2Title: "Exp. 2 · Ciclo Día/Noche y Conectividad",
         repoTitle: "Arquitectura del Repositorio GitHub & Exportación Reproducible",
         btnCopyTree: "Copiar Estructura",
-        repoDesc: "Esta vista previa ejecuta exactamente el mismo núcleo matemático propuesto para el repositorio Python, compilado a JavaScript nativo sin dependencias externas para despliegue directo en GitHub Pages (/docs). Puedes exportar los datos de la simulación actual en JSON o CSV para contrastarlos con los scripts de Python.",
+        repoDesc: "La vista previa web y el paquete Python comparten las mismas fórmulas (L(t), T_eff, μ(t), p_ij, tasa de eventos) y una batería de pruebas comprueba que coinciden. La web sortea con Math.random y Python con semillas fijas, así que los grafos concretos difieren aunque las estadísticas sean comparables. Puedes exportar la simulación actual en JSON o CSV.",
+        guideTitle: `Guía didáctica: cómo leer este laboratorio`,
+        guideLead: `Este laboratorio coloca un ecosistema ficticio sobre el <strong>plano hiperbólico</strong> y deja que el ciclo día/noche decida qué conexiones aparecen. Las siete secciones siguientes van de lo geométrico a lo ecológico; despliega las que necesites. Es una maqueta para explorar hipótesis, no una medición.`,
+        guideOpenAll: `Desplegar todo`,
+        guideCloseAll: `Plegar todo`,
+        g1T: `1 · El disco de Poincaré: un plano infinito dentro de un círculo`,
+        g1B: `<p>El plano hiperbólico tiene curvatura negativa constante (<em>K</em> = −1): el espacio «se abre» más deprisa que el plano euclídeo. Para verlo entero en una pantalla se proyecta en un círculo unidad, el <strong>disco de Poincaré</strong>, donde un punto a distancia hiperbólica <em>r</em> del centro se dibuja a distancia <span class="fx">tanh(r/2)</span>.</p><p>El borde del círculo representa el infinito y nunca se alcanza. Cerca del borde las distancias dibujadas se comprimen mucho, así que dos puntos que parecen casi pegados pueden estar muy lejos en realidad. Un círculo de radio <em>r</em> tiene longitud <span class="fx">2π·sinh r</span> y área <span class="fx">2π·(cosh r − 1)</span>: ambas crecen de forma exponencial, no polinómica.</p>`,
+        g2T: `2 · El radio r: jerarquía y flujo de energía`,
+        g2B: `<p>En este modelo la distancia al centro codifica una <strong>escala jerárquica</strong>. En el centro (<em>r</em> = 0) está el nodo solar, que representa la entrada global de energía; a su alrededor, los nodos <strong>regionales</strong> (1,2 ≤ <em>r</em> ≤ 2,55) y, hacia el borde, los <strong>micro-nodos periféricos</strong> (<em>r</em> ≥ 2,6), muy numerosos y locales.</p><p>Como el área crece exponencialmente con <em>r</em>, la periferia tiene «sitio» para muchísimos más nodos y sucesos que el núcleo. Los nodos periféricos se sortean con densidad proporcional a <span class="fx">sinh(α·r)</span>; el control <em>α</em> decide cuánto se amontonan hacia el borde.</p><p><em>Ojo:</em> que el radio sea «jerarquía energética» es una interpretación que se supone, no algo que el modelo demuestre.</p>`,
+        g3T: `3 · El ángulo θ: proximidad ecológica`,
+        g3B: `<p>El ángulo sitúa a cada nodo en un «sector» del ecosistema. Dos nodos con ángulos parecidos se consideran ecológicamente cercanos (hábitat, nicho o función similares); con ángulos opuestos, lejanos. Es una coordenada <em>latente</em>: no se mide, se asigna al azar (salvo los nodos regionales, repartidos de forma casi uniforme).</p><p>Radio y ángulo juntos dan la posición completa. Lo que importa no es la posición en sí, sino la <strong>distancia</strong> entre dos nodos, que depende de las dos coordenadas a la vez.</p>`,
+        g4T: `4 · Distancia hiperbólica y geodésicas`,
+        g4B: `<p>La distancia entre dos nodos sale de la ley hiperbólica del coseno:</p><p><span class="fx">x<sub>ij</sub> = arccosh( cosh r<sub>i</sub>·cosh r<sub>j</sub> − sinh r<sub>i</sub>·sinh r<sub>j</sub>·cos Δθ )</span></p><p>Las líneas «rectas» del plano hiperbólico (<strong>geodésicas</strong>) se dibujan en el disco como arcos de circunferencia perpendiculares al borde, o como diámetros si pasan por el centro. Se curvan hacia el centro: ir de un extremo a otro pasando cerca del núcleo suele ser más corto que bordear por fuera, y por eso el nodo central funciona como un concentrador natural, igual que en un árbol jerárquico.</p>`,
+        g5T: `5 · El ciclo día/noche: L(t), T_eff(t) y μ(t)`,
+        g5B: `<p>La luminosidad es <span class="fx">L(t) = máx(0, sen(2π·(t − 6)/24))</span>: amanece a las 6:00, alcanza el máximo a las 12:00 y vale 0 desde las 18:00 hasta las 6:00. Esa luz gobierna la probabilidad de que dos nodos estén conectados:</p><p><span class="fx">p<sub>ij</sub>(t) = 1 / (1 + exp((x<sub>ij</sub> − μ(t)) / T<sub>eff</sub>(t)))</span></p><ul><li><strong>μ(t) = μ<sub>noche</sub> + A·L(t)</strong> (por defecto 2,15 + 1,35·<em>L</em>) es el <em>alcance</em>: hasta qué distancia es probable conectar. De día crece; de noche las interacciones se localizan. Los enlaces con el nodo solar reciben además un refuerzo de +0,65·<em>L</em>.</li><li><strong>T<sub>eff</sub>(t) = T<sub>mín</sub> + ΔT·L(t)</strong> es la «temperatura» efectiva: con T baja el umbral es nítido (solo conectan los pares cercanos); con T alta aparecen enlaces largos casi aleatorios.</li></ul><p>Resultado esperado: de día la red es más densa y conexa; de noche se fragmenta en grupos locales.</p>`,
+        g6T: `6 · Cómo leer los experimentos y los indicadores`,
+        g6B: `<ul><li><strong>Exp. 3 · Disco interactivo:</strong> mueve la hora y observa cómo aparecen y desaparecen enlaces; pasa el ratón sobre un nodo para ver su radio, su grado y su tasa de eventos. Los destellos son micro-sucesos locales.</li><li><strong>Exp. 1 · Escalado radial:</strong> compara el crecimiento exponencial del área con la tasa de eventos supuesta (en escala logarítmica, una recta es un crecimiento exponencial).</li><li><strong>Exp. 2 · Ciclo día/noche:</strong> serie temporal de la densidad de enlaces y de la fracción del componente gigante <em>S₁/N</em> (el mayor grupo conectado dividido por el número de nodos: 100 % es una red conexa; valores bajos indican fragmentación).</li><li><strong>⟨k⟩</strong> es el grado medio (enlaces por nodo) y <strong>A(R<sub>máx</sub>)</strong> el área hiperbólica total disponible.</li></ul>`,
+        g7T: `7 · Qué no demuestra este modelo`,
+        g7B: `<ul><li>No usa datos de campo: es una maqueta matemática para formular hipótesis.</li><li>«Temperatura» y «alcance» son parámetros efectivos inspirados en la física estadística, no una termodinámica completa: no hay conservación de energía ni flujo energético simulado.</li><li>La tasa de eventos por tramos (núcleo ligado a la luz, periferia con base nocturna) es una suposición.</li><li>La probabilidad usa (<em>x</em> − μ)/T, sin el factor ½ de Krioukov et al. (2010), así que T no es directamente comparable con la de ese artículo.</li><li>Con pocos nodos (75 por defecto) los resultados cambian de una red a otra; para sacar conclusiones hay que promediar muchas redes, como hace el paquete Python.</li></ul>`,
         epistemicTitle: "⚖ Alcance Epistemológico, Idealizaciones del Modelo y Literatura Científica Verificada",
         epistemicBody: "Nota de rigor científico: Este laboratorio implementa un modelo teórico mínimo viable en geometría hiperbólica bidimensional (curvatura constante K = −1). La identificación entre coordenada radial r y jerarquía energética, así como la parametrización del ciclo día/noche L(t) como una temperatura efectiva T_eff(t) en una distribución tipo Fermi-Dirac, constituyen abstracciones de física estadística diseñadas para explorar propiedades emergentes multiescala. No sustituyen modelos ecofisiológicos parametrizados con datos empíricos de campo ni ecuaciones completas de termodinámica fuera del equilibrio.",
         toastCopied: "Estructura del repositorio copiada al portapapeles.",
@@ -963,7 +1063,25 @@ cd hyperbolic-eco-net
         exp2Title: "Exp. 2 · Cycle Jour/Nuit et Connectivité",
         repoTitle: "Architecture du Dépôt GitHub & Exportation Reproductible",
         btnCopyTree: "Copier Arborescence",
-        repoDesc: "Cet aperçu exécute le même noyau mathématique que le dépôt Python proposé, compilé en JavaScript natif sans dépendances externes pour un déploiement direct sur GitHub Pages (/docs). Exportez les données en JSON ou CSV pour les comparer aux scripts Python.",
+        repoDesc: "L'aperçu web et le paquet Python partagent les mêmes formules (L(t), T_eff, μ(t), p_ij, taux d'événements) et une suite de tests vérifie leur accord. Le web tire avec Math.random et Python avec des graines fixes : les graphes individuels diffèrent donc, même si les statistiques sont comparables. Vous pouvez exporter la simulation actuelle en JSON ou CSV.",
+        guideTitle: `Guide didactique : comment lire ce laboratoire`,
+        guideLead: `Ce laboratoire place un écosystème fictif sur le <strong>plan hyperbolique</strong> et laisse le cycle jour/nuit décider quelles connexions apparaissent. Les sept sections ci-dessous vont du géométrique à l'écologique ; ouvrez celles dont vous avez besoin. C'est une maquette pour explorer des hypothèses, pas une mesure.`,
+        guideOpenAll: `Tout déplier`,
+        guideCloseAll: `Tout replier`,
+        g1T: `1 · Le disque de Poincaré : un plan infini dans un cercle`,
+        g1B: `<p>Le plan hyperbolique a une courbure négative constante (<em>K</em> = −1) : l'espace « s'ouvre » plus vite que le plan euclidien. Pour le voir en entier sur un écran, on le projette dans un cercle unité, le <strong>disque de Poincaré</strong>, où un point à distance hyperbolique <em>r</em> du centre est dessiné à la distance <span class="fx">tanh(r/2)</span>.</p><p>Le bord du cercle représente l'infini et n'est jamais atteint. Près du bord, les distances dessinées sont fortement comprimées : deux points qui semblent presque collés peuvent être très éloignés. Un cercle de rayon <em>r</em> a pour longueur <span class="fx">2π·sinh r</span> et pour aire <span class="fx">2π·(cosh r − 1)</span> : toutes deux croissent de façon exponentielle, pas polynomiale.</p>`,
+        g2T: `2 · Le rayon r : hiérarchie et flux d'énergie`,
+        g2B: `<p>Dans ce modèle, la distance au centre code une <strong>échelle hiérarchique</strong>. Le nœud solaire est au centre (<em>r</em> = 0) et représente l'apport global d'énergie ; autour viennent les nœuds <strong>régionaux</strong> (1,2 ≤ <em>r</em> ≤ 2,55) puis, vers le bord, les <strong>micro-nœuds périphériques</strong> (<em>r</em> ≥ 2,6), nombreux et locaux.</p><p>L'aire croissant exponentiellement avec <em>r</em>, la périphérie a de la « place » pour bien plus de nœuds et d'événements que le cœur. Les nœuds périphériques sont tirés avec une densité proportionnelle à <span class="fx">sinh(α·r)</span> ; le réglage <em>α</em> fixe leur concentration vers le bord.</p><p><em>Attention :</em> lire le rayon comme une « hiérarchie énergétique » est une interprétation supposée, que le modèle ne démontre pas.</p>`,
+        g3T: `3 · L'angle θ : proximité écologique`,
+        g3B: `<p>L'angle place chaque nœud dans un « secteur » de l'écosystème. Deux nœuds aux angles voisins sont considérés comme écologiquement proches (habitat, niche ou fonction similaires) ; des angles opposés signifient éloignés. C'est une coordonnée <em>latente</em> : elle n'est pas mesurée mais attribuée au hasard (sauf pour les nœuds régionaux, répartis presque uniformément).</p><p>Rayon et angle donnent ensemble la position complète. Ce qui compte n'est pas la position elle-même mais la <strong>distance</strong> entre deux nœuds, qui dépend des deux coordonnées à la fois.</p>`,
+        g4T: `4 · Distance hyperbolique et géodésiques`,
+        g4B: `<p>La distance entre deux nœuds découle de la loi hyperbolique des cosinus :</p><p><span class="fx">x<sub>ij</sub> = arccosh( cosh r<sub>i</sub>·cosh r<sub>j</sub> − sinh r<sub>i</sub>·sinh r<sub>j</sub>·cos Δθ )</span></p><p>Les « droites » du plan hyperbolique (<strong>géodésiques</strong>) sont dessinées dans le disque comme des arcs de cercle perpendiculaires au bord, ou comme des diamètres lorsqu'elles passent par le centre. Elles se courbent vers le centre : aller d'un côté à l'autre en passant près du cœur est souvent plus court que de contourner par l'extérieur, d'où le rôle de concentrateur naturel du nœud central, comme dans un arbre hiérarchique.</p>`,
+        g5T: `5 · Le cycle jour/nuit : L(t), T_eff(t) et μ(t)`,
+        g5B: `<p>La luminosité est <span class="fx">L(t) = max(0, sin(2π·(t − 6)/24))</span> : lever à 6 h, maximum à 12 h, et nulle de 18 h à 6 h. Cette lumière gouverne la probabilité que deux nœuds soient liés :</p><p><span class="fx">p<sub>ij</sub>(t) = 1 / (1 + exp((x<sub>ij</sub> − μ(t)) / T<sub>eff</sub>(t)))</span></p><ul><li><strong>μ(t) = μ<sub>nuit</sub> + A·L(t)</strong> (par défaut 2,15 + 1,35·<em>L</em>) est la <em>portée</em> : jusqu'à quelle distance un lien est probable. Elle augmente le jour ; la nuit, les interactions se localisent. Les liens avec le nœud solaire reçoivent en plus un renfort de +0,65·<em>L</em>.</li><li><strong>T<sub>eff</sub>(t) = T<sub>min</sub> + ΔT·L(t)</strong> est la « température » effective : à T basse le seuil est net (seules les paires proches se lient) ; à T haute apparaissent des liens longs presque aléatoires.</li></ul><p>Résultat attendu : le jour, le réseau est plus dense et plus connexe ; la nuit, il se fragmente en groupes locaux.</p>`,
+        g6T: `6 · Comment lire les expériences et les indicateurs`,
+        g6B: `<ul><li><strong>Exp. 3 · Disque interactif :</strong> déplacez l'heure et observez l'apparition et la disparition des liens ; survolez un nœud pour voir son rayon, son degré et son taux d'événements. Les éclairs sont des micro-événements locaux.</li><li><strong>Exp. 1 · Échelle radiale :</strong> compare la croissance exponentielle de l'aire avec le taux d'événements supposé (en échelle logarithmique, une droite signifie une croissance exponentielle).</li><li><strong>Exp. 2 · Cycle jour/nuit :</strong> série temporelle de la densité de liens et de la fraction de composante géante <em>S₁/N</em> (le plus grand groupe connexe divisé par le nombre de nœuds : 100 % = réseau connexe ; une valeur basse indique une fragmentation).</li><li><strong>⟨k⟩</strong> est le degré moyen (liens par nœud) et <strong>A(R<sub>max</sub>)</strong> l'aire hyperbolique totale disponible.</li></ul>`,
+        g7T: `7 · Ce que ce modèle ne démontre pas`,
+        g7B: `<ul><li>Il n'utilise aucune donnée de terrain : c'est une maquette mathématique pour formuler des hypothèses.</li><li>« Température » et « portée » sont des paramètres effectifs inspirés de la physique statistique, pas une thermodynamique complète : ni conservation de l'énergie ni flux énergétique simulé.</li><li>Le taux d'événements par morceaux (cœur lié à la lumière, périphérie avec base nocturne) est une hypothèse.</li><li>La probabilité utilise (<em>x</em> − μ)/T, sans le facteur ½ de Krioukov et al. (2010) : T n'est donc pas directement comparable à la température de cet article.</li><li>Avec peu de nœuds (75 par défaut), les résultats varient d'un réseau à l'autre ; pour conclure, il faut moyenner de nombreux réseaux, comme le fait le paquet Python.</li></ul>`,
         epistemicTitle: "⚖ Portée Épistémologique, Idéalisations du Modèle et Littérature Scientifique Vérifiée",
         epistemicBody: "Note de rigueur scientifique : Ce laboratoire implémente un modèle théorique minimal viable en géométrie hyperbolique bidimensionnelle (courbure constante K = −1). L'identification entre la coordonnée radiale r et la hiérarchie énergétique, ainsi que la paramétrisation du cycle jour/nuit L(t) comme température effective T_eff(t) dans une distribution de Fermi-Dirac, sont des abstractions de physique statistique conçues pour explorer les propriétés émergentes multi-échelles.",
         toastCopied: "Arborescence du dépôt copiée.",
@@ -1007,7 +1125,25 @@ cd hyperbolic-eco-net
         exp2Title: "Exp. 2 · Diel Cycle & Connectivity",
         repoTitle: "GitHub Repository Architecture & Reproducible Export",
         btnCopyTree: "Copy Structure",
-        repoDesc: "This live preview runs the exact mathematical core designed for the Python repository, compiled to zero-dependency vanilla ES6+ JavaScript for direct GitHub Pages (/docs) hosting. Export current simulation data as JSON or CSV to benchmark against the Python scripts.",
+        repoDesc: "The web preview and the Python package share the same formulas (L(t), T_eff, μ(t), p_ij, event rate), and a test suite checks that they agree. The web samples with Math.random and Python with fixed seeds, so individual graphs differ even though the statistics are comparable. You can export the current simulation as JSON or CSV.",
+        guideTitle: `Teaching guide: how to read this lab`,
+        guideLead: `This lab places a fictional ecosystem on the <strong>hyperbolic plane</strong> and lets the day/night cycle decide which connections appear. The seven sections below go from geometry to ecology; open the ones you need. It is a toy model for exploring hypotheses, not a measurement.`,
+        guideOpenAll: `Expand all`,
+        guideCloseAll: `Collapse all`,
+        g1T: `1 · The Poincaré disk: an infinite plane inside a circle`,
+        g1B: `<p>The hyperbolic plane has constant negative curvature (<em>K</em> = −1): space «opens up» faster than in the Euclidean plane. To see all of it on a screen it is projected into a unit circle, the <strong>Poincaré disk</strong>, where a point at hyperbolic distance <em>r</em> from the centre is drawn at distance <span class="fx">tanh(r/2)</span>.</p><p>The rim of the circle stands for infinity and is never reached. Near the rim drawn distances are squeezed, so two points that look almost touching can be very far apart. A circle of radius <em>r</em> has length <span class="fx">2π·sinh r</span> and area <span class="fx">2π·(cosh r − 1)</span>: both grow exponentially, not polynomially.</p>`,
+        g2T: `2 · Radius r: hierarchy and energy flow`,
+        g2B: `<p>In this model the distance from the centre encodes a <strong>hierarchical scale</strong>. The solar node sits at the centre (<em>r</em> = 0) and stands for the global energy input; around it come the <strong>regional</strong> nodes (1.2 ≤ <em>r</em> ≤ 2.55) and, towards the rim, the numerous, local <strong>peripheral micro-nodes</strong> (<em>r</em> ≥ 2.6).</p><p>Because area grows exponentially with <em>r</em>, the periphery has «room» for far more nodes and events than the core. Peripheral nodes are drawn with a density proportional to <span class="fx">sinh(α·r)</span>; the <em>α</em> control sets how strongly they pile up towards the rim.</p><p><em>Note:</em> reading the radius as «energy hierarchy» is an assumed interpretation, not something the model proves.</p>`,
+        g3T: `3 · Angle θ: ecological proximity`,
+        g3B: `<p>The angle places each node in a «sector» of the ecosystem. Nodes with similar angles are treated as ecologically close (similar habitat, niche or function); opposite angles mean far apart. It is a <em>latent</em> coordinate: it is not measured but assigned at random (except for regional nodes, which are spread almost evenly).</p><p>Radius and angle together give the full position. What matters is not the position itself but the <strong>distance</strong> between two nodes, which depends on both coordinates at once.</p>`,
+        g4T: `4 · Hyperbolic distance and geodesics`,
+        g4B: `<p>The distance between two nodes comes from the hyperbolic law of cosines:</p><p><span class="fx">x<sub>ij</sub> = arccosh( cosh r<sub>i</sub>·cosh r<sub>j</sub> − sinh r<sub>i</sub>·sinh r<sub>j</sub>·cos Δθ )</span></p><p>The «straight lines» of the hyperbolic plane (<strong>geodesics</strong>) are drawn in the disk as circular arcs perpendicular to the rim, or as diameters when they pass through the centre. They bend towards the centre: going from one side to the other via the core is usually shorter than going around the outside, which is why the central node acts as a natural hub, as in a hierarchical tree.</p>`,
+        g5T: `5 · The day/night cycle: L(t), T_eff(t) and μ(t)`,
+        g5B: `<p>Luminosity is <span class="fx">L(t) = max(0, sin(2π·(t − 6)/24))</span>: sunrise at 6:00, maximum at 12:00, and zero from 18:00 to 6:00. That light drives the probability that two nodes are linked:</p><p><span class="fx">p<sub>ij</sub>(t) = 1 / (1 + exp((x<sub>ij</sub> − μ(t)) / T<sub>eff</sub>(t)))</span></p><ul><li><strong>μ(t) = μ<sub>night</sub> + A·L(t)</strong> (default 2.15 + 1.35·<em>L</em>) is the <em>reach</em>: up to which distance linking is likely. It grows by day; at night interactions become local. Links to the solar node get an extra boost of +0.65·<em>L</em>.</li><li><strong>T<sub>eff</sub>(t) = T<sub>min</sub> + ΔT·L(t)</strong> is the effective «temperature»: at low T the threshold is sharp (only nearby pairs link); at high T long, almost random links appear.</li></ul><p>Expected result: by day the network is denser and better connected; at night it breaks into local groups.</p>`,
+        g6T: `6 · How to read the experiments and indicators`,
+        g6B: `<ul><li><strong>Exp. 3 · Interactive disk:</strong> move the hour and watch links appear and disappear; hover a node to see its radius, degree and event rate. Flashes are local micro-events.</li><li><strong>Exp. 1 · Radial scaling:</strong> compares the exponential growth of area with the assumed event rate (on a log scale a straight line means exponential growth).</li><li><strong>Exp. 2 · Day/night cycle:</strong> time series of link density and of the giant-component fraction <em>S₁/N</em> (the largest connected group divided by the number of nodes: 100% is a connected network; low values mean fragmentation).</li><li><strong>⟨k⟩</strong> is the mean degree (links per node) and <strong>A(R<sub>max</sub>)</strong> the total hyperbolic area available.</li></ul>`,
+        g7T: `7 · What this model does not show`,
+        g7B: `<ul><li>It uses no field data: it is a mathematical toy model for forming hypotheses.</li><li>«Temperature» and «reach» are effective parameters inspired by statistical physics, not a full thermodynamics: there is no energy conservation or simulated energy flow.</li><li>The piecewise event rate (core tied to light, periphery with a night baseline) is an assumption.</li><li>The probability uses (<em>x</em> − μ)/T, without the factor ½ of Krioukov et al. (2010), so T is not directly comparable with the temperature in that paper.</li><li>With few nodes (75 by default) results change from one network to another; conclusions require averaging many networks, as the Python package does.</li></ul>`,
         epistemicTitle: "⚖ Epistemological Scope, Model Idealizations & Peer-Reviewed Literature",
         epistemicBody: "Scientific rigor note: This laboratory implements a minimal viable theoretical model in two-dimensional hyperbolic geometry (constant curvature K = −1). Mapping the radial coordinate r to energetic hierarchy and parameterizing the diel cycle L(t) as an effective temperature T_eff(t) in a Fermi-Dirac connection kernel are statistical-physics abstractions built to explore multiscale emergent dynamics. They do not replace empirically parameterized field models or full non-equilibrium thermodynamics.",
         toastCopied: "Repository structure copied to clipboard.",
@@ -1784,7 +1920,11 @@ cd hyperbolic-eco-net
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (dict[key]) {
-          el.textContent = dict[key];
+          if (el.hasAttribute('data-i18n-html')) {
+            el.innerHTML = dict[key];
+          } else {
+            el.textContent = dict[key];
+          }
         }
       });
 
@@ -2017,6 +2157,12 @@ cd hyperbolic-eco-net
     // Boot
     window.addEventListener('DOMContentLoaded', () => {
       bindEvents();
+      document.getElementById('btnGuideOpen').addEventListener('click', () => {
+        document.querySelectorAll('#guide details.fold').forEach(d => { d.open = true; });
+      });
+      document.getElementById('btnGuideClose').addEventListener('click', () => {
+        document.querySelectorAll('#guide details.fold').forEach(d => { d.open = false; });
+      });
       generateEcosystem();
       applyLanguage('es');
       renderScalingChart();
@@ -2028,28 +2174,5 @@ cd hyperbolic-eco-net
     });
   </script>
 
-<section class="didactic-guide" style="max-width:960px;margin:2rem auto;padding:1.25rem;border:1px solid #1e293b;border-radius:10px;background:#090d16;color:#e2e8f0;line-height:1.6;">
-  <h2 style="margin-top:0;color:#00f3ff;font-size:1.15rem;">Qué ves en el disco de Poincaré y qué pretende explicar</h2>
-  <p>El disco de Poincaré proyecta el plano hiperbólico de curvatura negativa constante (<em>K</em> = −1) en un círculo unidad. El borde exterior representa el infinito métrico: acercarse al borde implica recorrer distancias hiperbólicas mayores y acceder a un área que crece exponencialmente con el radio <em>r</em>.</p>
-  <ul>
-    <li><strong>Centro vs. periferia (radio <em>r</em>):</strong> El núcleo central agrupa nodos de alta jerarquía o flujo energético global, mientras que hacia la periferia se concentra mayor espacio métrico donde caben más micro-nodos y sucesos locales.</li>
-    <li><strong>Proximidad ecológica (ángulo <em>θ</em>):</strong> Los nodos en sectores angulares cercanos comparten afinidad ecológica; los arcos geodésicos conectan pares cercanos en distancia hiperbólica <em>x<sub>ij</sub></em>.</li>
-    <li><strong>Ciclo día/noche (<em>L(t)</em> y <em>T<sub>eff</sub>(t)</em>):</strong> La luminosidad normalizada <em>L(t)</em> regula la temperatura efectiva <em>T<sub>eff</sub>(t)</em>, modulando la probabilidad de conexión <em>p<sub>ij</sub>(t)</em> y la activación local a lo largo de 24 horas.</li>
-  </ul>
-  <p style="font-size:0.9rem;color:#94a3b8;margin-bottom:0;"><strong>Alcance del modelo:</strong> Maqueta matemática y computacional mínima para explorar hipótesis sobre geometría latente, escalas y ritmos diurnos; no sustituye datos empíricos de campo.</p>
-</section>
-<details style="max-width:960px;margin:1rem auto 2.5rem;padding:1rem 1.25rem;border:1px solid #1e293b;border-radius:10px;background:#090d16;color:#e2e8f0;">
-  <summary style="cursor:pointer;font-weight:600;color:#a855f7;">Arquitectura del repositorio y módulos (desplegar)</summary>
-  <div style="margin-top:0.85rem;line-height:1.6;">
-    <p>Combina esta vista previa autocontenida en <code>docs/index.html</code> con el paquete reproducible en Python bajo <code>src/eco_hyperbolic/</code>:</p>
-    <ul>
-      <li><code>src/eco_hyperbolic/geometry.py</code>: área hiperbólica, distancia por ley del coseno, proyección al disco y muestreo radial.</li>
-      <li><code>src/eco_hyperbolic/diel_thermodynamics.py</code>: ciclo solar <em>L(t)</em>, temperatura efectiva <em>T<sub>eff</sub>(t)</em>, tasa de eventos y probabilidad de enlace.</li>
-      <li><code>src/eco_hyperbolic/network_dynamics.py</code>: estratos (solar, regional, periférico) y muestreo de grafos temporales con <code>networkx</code>.</li>
-      <li><code>src/eco_hyperbolic/viz.py</code>: trazado de arcos geodésicos ortogonales al borde en el disco de Poincaré.</li>
-      <li><code>experiments/</code> y <code>tests/</code>: scripts de simulación y pruebas unitarias.</li>
-    </ul>
-  </div>
-</details>
 </body>
 </html>
