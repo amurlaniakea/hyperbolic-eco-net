@@ -12,6 +12,7 @@ import numpy as np
 from .geometry import to_poincare_disk
 
 def hyperbolic_geodesic_points(p1: tuple[float, float], p2: tuple[float, float], n_pts: int = 48) -> tuple[np.ndarray, np.ndarray]:
+    """Points of the Poincare-disk geodesic between p1 and p2 (circular arc orthogonal to the unit circle, or a diameter)."""
     x1, y1 = float(p1[0]), float(p1[1])
     x2, y2 = float(p2[0]), float(p2[1])
     cross = x1 * y2 - y1 * x2

@@ -14,8 +14,8 @@ def hyperbolic_area(radius: np.ndarray | float) -> np.ndarray | float:
 
 
 def angular_distance(theta_1: np.ndarray | float, theta_2: np.ndarray | float) -> np.ndarray | float:
-    """Shortest angular separation in [0, pi] on the circle."""
-    delta = np.abs(theta_1 - theta_2)
+    """Shortest angular separation in [0, pi] on the circle (angles need not be wrapped)."""
+    delta = np.abs(np.asarray(theta_1) - np.asarray(theta_2)) % (2.0 * np.pi)
     return np.pi - np.abs(np.pi - delta)
 
 
@@ -45,10 +45,17 @@ def sample_exponential_radii(
     r_max: float,
     alpha: float = 1.0,
     rng: np.random.Generator | None = None,
+    r_min: float = 0.0,
 ) -> np.ndarray:
-    """Sample radii in [0, r_max] with density proportional to sinh(alpha * r)."""
+    """Sample radii in [r_min, r_max] with density proportional to sinh(alpha * r).
+
+    Inverse-transform sampling: F(r) = (cosh(alpha r) - cosh(alpha r_min)) / (cosh(alpha r_max) - cosh(alpha r_min)).
+    """
+    if not 0.0 <= r_min < r_max:
+        raise ValueError("require 0 <= r_min < r_max")
     gen = rng if rng is not None else np.random.default_rng()
     u = gen.uniform(0.0, 1.0, size=n_nodes)
-    cosh_max = np.cosh(alpha * r_max)
-    arg = 1.0 + u * (cosh_max - 1.0)
+    c_min = np.cosh(alpha * r_min)
+    c_max = np.cosh(alpha * r_max)
+    arg = c_min + u * (c_max - c_min)
     return np.arccosh(np.maximum(1.0, arg)) / alpha
