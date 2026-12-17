@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hyperbolic Eco-Net Lab | H² Poincaré Ecosystem Simulator</title>
+  <style>
+    :root {
+      --bg-primary: #050505;
+      --bg-secondary: #090d16;
+      --bg-tertiary: #0f1624;
+      --bg-elevated: #141d2e;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #00f3ff;
+      --accent-gold: #fbbf24;
+      --accent-emerald: #10b981;
+      --accent-indigo: #818cf8;
+      --accent-purple: #a855f7;
+      --accent-rose: #fb7185;
+      --canvas-bg: #04070d;
+      --grid-line: rgba(148, 163, 184, 0.14);
+      --shadow-glow: 0 0 24px rgba(0, 243, 255, 0.08);
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f1f5f9;
+      --bg-elevated: #e2e8f0;
+      --border-subtle: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent-cyan: #0284c7;
+      --accent-gold: #d97706;
+      --accent-emerald: #059669;
+      --accent-indigo: #4f46e5;
+      --accent-purple: #9333ea;
+      --accent-rose: #e11d48;
+      --canvas-bg: #f1f5f9;
+      --grid-line: rgba(15, 23, 42, 0.12);
+      --shadow-glow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Header */
+    header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.9rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(0, 243, 255, 0.12);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(0, 243, 255, 0.35);
+      letter-spacing: 0.04em;
+    }
+
+    h1 {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .motto {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent-emerald);
+      letter-spacing: 0.02em;
+    }
+
+    .motto span {
+      color: var(--accent-gold);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .lang-group {
+      display: inline-flex;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.5rem;
+      padding: 0.15rem;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.3rem 0.55rem;
+      border-radius: 0.35rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent-cyan);
+      color: #050505;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.42rem 0.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .btn-primary {
+      background: rgba(0, 243, 255, 0.14);
+      border-color: rgba(0, 243, 255, 0.45);
+      color: var(--accent-cyan);
+    }
+
+    .btn-primary:hover {
+      background: rgba(0, 243, 255, 0.24);
+    }
+
+    /* Main Grid */
+    main {
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1rem 1.25rem 2rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kpi-sub {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    /* Core Lab Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.85rem;
+      padding: 1rem;
+      box-shadow: var(--shadow-glow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.6rem;
+    }
+
+    .card-title {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .card-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 0.12rem 0.45rem;
+      border-radius: 0.35rem;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    /* Poincaré Disk Container */
+    .disk-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 620px;
+      margin: 0 auto;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.75rem;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .disk-overlay-top {
+      position: absolute;
+      top: 0.65rem;
+      left: 0.65rem;
+      right: 0.65rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .pill-badge {
+      background: rgba(9, 13, 22, 0.82);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.5rem;
+      padding: 0.3rem 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    html[data-theme="light"] .pill-badge {
+      background: rgba(255, 255, 255, 0.88);
+      color: #0f172a;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      padding-top: 0.25rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Controls Panel */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.65rem;
+      padding: 0.75rem;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .control-val {
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    /* Inspector Box */
+    .inspector-box {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.65rem;
+      padding: 0.65rem 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.45rem;
+    }
+
+    .inspector-box span.lbl {
+      color: var(--text-muted);
+    }
+
+    .inspector-box span.val {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Right Column Charts */
+    .charts-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 235px;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.65rem;
+      overflow: hidden;
+    }
+
+    .formula-bar {
+      background: var(--bg-tertiary);
+      border-left: 3px solid var(--accent-indigo);
+      padding: 0.5rem 0.75rem;
+      border-radius: 0 0.45rem 0.45rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      overflow-x: auto;
+    }
+
+    /* Repo Blueprint & Export Section */
+    .repo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 900px) {
+      .repo-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    pre.code-tree {
+      background: var(--canvas-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.65rem;
+      padding: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      overflow-x: auto;
+      line-height: 1.45;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--bg-elevated);
+      color: var(--accent-cyan);
+      border: 1px solid var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 0.55rem;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Epistemological Honesty & Footer */
+    details.epistemic-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    details.epistemic-box summary {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    details.epistemic-box .epistemic-content {
+      margin-top: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      line-height: 1.55;
+    }
+
+    .ref-list {
+      padding-left: 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      padding: 1rem 1.25rem;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .author-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .author-name {
+      color: #10b981;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .author-country {
+      color: #a855f7;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--border-strong);
+    }
+
+    .footer-links a:hover {
+      color: var(--accent-cyan);
+      border-bottom-color: var(--accent-cyan);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-title-row">
+          <span class="brand-badge">ℍ² POINCARÉ · K = -1</span>
+          <h1 data-i18n="appTitle">Hyperbolic Eco-Net Lab</h1>
+        </div>
+        <div class="motto">
+          «<span data-i18n="motto1">Tecnósfera al servicio de la Biósfera.</span>» — «<span data-i18n="motto2">La Paz Es El Camino.</span>»
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="lang-group" role="group" aria-label="Language selector">
+          <button class="lang-btn active" data-lang="es">ES</button>
+          <button class="lang-btn" data-lang="fr">FR</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <button class="btn" id="btnTheme" title="Toggle Dark/Light">◐ <span data-i18n="btnTheme">Tema</span></button>
+        <button class="btn btn-primary" id="btnPlayPause">⏸ <span id="playLabel" data-i18n="btnPause">Pausar Ciclo</span></button>
+        <button class="btn" id="btnRegen">↻ <span data-i18n="btnRegen">Regenerar Red</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- KPI Telemetry Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiSolarPhase">Fase Solar / Hora</span>
+        <span class="kpi-value mono" id="kpiHour" style="color: var(--accent-gold);">12:00 · L=1.00</span>
+        <span class="kpi-sub" id="kpiRegime">Régimen Diurno Activo</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiTemp">Temperatura Efectiva T_eff(t)</span>
+        <span class="kpi-value mono" id="kpiTemp" style="color: var(--accent-cyan);">1.35</span>
+        <span class="kpi-sub">T_min + ΔT · L(t)</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiLinks">Enlaces Activos / Densidad</span>
+        <span class="kpi-value mono" id="kpiLinks" style="color: var(--accent-emerald);">0 / 0.0%</span>
+        <span class="kpi-sub" id="kpiAvgDeg">⟨k⟩ = 0.00</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiGiant">Componente Gigante S₁/N</span>
+        <span class="kpi-value mono" id="kpiGiant" style="color: var(--accent-indigo);">0.0%</span>
+        <span class="kpi-sub" data-i18n="kpiGiantSub">Percolación estructural</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiArea">Área Hiperbólica A_ℍ²(R_max)</span>
+        <span class="kpi-value mono" id="kpiArea" style="color: var(--accent-purple);">0.0</span>
+        <span class="kpi-sub">2π(cosh R_max − 1)</span>
+      </div>
+    </section>
+
+    <!-- Main Interactive Workspace -->
+    <section class="workspace-grid">
+      <!-- Left: Poincaré Disk Canvas & Controls -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>◉</span>
+            <span data-i18n="exp3Title">Exp. 3 · Disco de Poincaré ℍ² Interactivo</span>
+          </div>
+          <span class="card-tag">u = tanh(r/2)·e^{iθ}</span>
+        </div>
+
+        <div class="disk-wrapper" id="diskWrapper">
+          <canvas id="poincareCanvas"></canvas>
+          <div class="disk-overlay-top">
+            <div class="pill-badge" id="sunBadge">☀ L(t) = 1.00 | μ(t) = 3.20</div>
+            <div class="pill-badge" id="eventsBadge">⚡ Micro-sucesos/s: 0</div>
+          </div>
+        </div>
+
+        <div class="legend-bar">
+          <span class="legend-item"><i class="dot" style="background: var(--accent-gold); box-shadow: 0 0 8px var(--accent-gold);"></i><span data-i18n="legSun">Nodo Solar Central (r=0)</span></span>
+          <span class="legend-item"><i class="dot" style="background: var(--accent-cyan);"></i><span data-i18n="legReg">Nodos Regionales (1.2 ≤ r ≤ 2.6)</span></span>
+          <span class="legend-item"><i class="dot" style="background: var(--accent-emerald);"></i><span data-i18n="legPeri">Micro-nodos Periféricos (r > 2.6)</span></span>
+          <span class="legend-item"><i class="dot" style="background: var(--accent-rose);"></i><span data-i18n="legFlash">Destello Micro-suceso λ_area(r,t)</span></span>
+        </div>
+
+        <!-- Node Inspector -->
+        <div class="inspector-box" id="nodeInspector">
+          <div><span class="lbl" data-i18n="inspNode">Nodo:</span> <span class="val" id="inspId">#0 (Solar Hub)</span></div>
+          <div><span class="lbl" data-i18n="inspCoord">Polar (r, θ):</span> <span class="val" id="inspPolar">r=0.00, θ=0.00</span></div>
+          <div><span class="lbl" data-i18n="inspPoincare">Poincaré (u_x, u_y):</span> <span class="val" id="inspEuclid">(0.00, 0.00)</span></div>
+          <div><span class="lbl" data-i18n="inspDeg">Grado k_i(t):</span> <span class="val" id="inspDeg">0</span></div>
+          <div><span class="lbl" data-i18n="inspRate">Tasa λ_area:</span> <span class="val" id="inspRate">0.00</span></div>
+        </div>
+
+        <!-- Interactive Simulation Sliders -->
+        <div class="controls-grid">
+          <div class="control-item">
+            <label class="control-label">
+              <span data-i18n="ctrlHour">Hora Solar (0h–24h)</span>
+              <span class="control-val" id="valHour">12.0 h</span>
+            </label>
+            <input type="range" id="sliderHour" min="0" max="24" step="0.1" value="12.0" />
+          </div>
+
+          <div class="control-item">
+            <label class="control-label">
+              <span data-i18n="ctrlRmax">Radio Máximo R_max</span>
+              <span class="control-val" id="valRmax">4.4</span>
+            </label>
+            <input type="range" id="sliderRmax" min="3.0" max="5.4" step="0.1" value="4.4" />
+          </div>
+
+          <div class="control-item">
+            <label class="control-label">
+              <span data-i18n="ctrlAlpha">Crecimiento Radial α</span>
+              <span class="control-val" id="valAlpha">0.85</span>
+            </label>
+            <input type="range" id="sliderAlpha" min="0.30" max="1.20" step="0.05" value="0.85" />
+          </div>
+
+          <div class="control-item">
+            <label class="control-label">
+              <span data-i18n="ctrlDeltaT">Amplitud Térmica ΔT</span>
+              <span class="control-val" id="valDeltaT">1.10</span>
+            </label>
+            <input type="range" id="sliderDeltaT" min="0.20" max="2.20" step="0.05" value="1.10" />
+          </div>
+
+          <div class="control-item">
+            <label class="control-label">
+              <span data-i18n="ctrlNodes">Número de Nodos N</span>
+              <span class="control-val" id="valNodes">75</span>
+            </label>
+            <input type="range" id="sliderNodes" min="30" max="130" step="5" value="75" />
+          </div>
+
+          <div class="control-item">
+            <label class="control-label">
+              <span data-i18n="ctrlSpeed">Velocidad Ciclo</span>
+              <span class="control-val" id="valSpeed">1.0x</span>
+            </label>
+            <input type="range" id="sliderSpeed" min="0.2" max="3.0" step="0.2" value="1.0" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Experiment 1 & Experiment 2 Analytical Charts -->
+      <div class="charts-stack">
+        <!-- Experiment 1 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>📈</span>
+              <span data-i18n="exp1Title">Exp. 1 · Escalado Exponencial Radial</span>
+            </div>
+            <span class="card-tag">log₁₀ A_ℍ²(r) vs r</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="scalingCanvas"></canvas>
+          </div>
+          <div class="formula-bar">
+            A_ℍ²(r) = 2π(cosh r − 1) ~ π·e^r &nbsp;|&nbsp; λ_area(r,t) = λ₀·e^{αr}·Φ_luz(L(t), r)
+          </div>
+        </div>
+
+        <!-- Experiment 2 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>🌓</span>
+              <span data-i18n="exp2Title">Exp. 2 · Ciclo Día/Noche y Conectividad</span>
+            </div>
+            <span class="card-tag">p_ij(t) = [1 + exp((x_ij − μ)/T_eff)]⁻¹</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="dielCanvas"></canvas>
+          </div>
+          <div class="formula-bar">
+            L(t) = max(0, sin(2πt/24)) &nbsp;|&nbsp; T_eff(t) = T_min + ΔT·L(t) &nbsp;|&nbsp; S₁(t)/N (BFS)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GitHub Repository Blueprint & Reproducible Export -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>📦</span>
+          <span data-i18n="repoTitle">Arquitectura del Repositorio GitHub & Exportación Reproducible</span>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn" id="btnExportJSON">⬇ JSON Snapshot</button>
+          <button class="btn" id="btnExportCSV">⬇ CSV Diel Series</button>
+          <button class="btn" id="btnCopyTree">⎘ <span data-i18n="btnCopyTree">Copiar Estructura</span></button>
+        </div>
+      </div>
+
+      <div class="repo-grid">
+        <pre class="code-tree" id="repoTreeText">hyperbolic-eco-net/
+├── LICENSE                      # MIT Open Source License
+├── CITATION.cff                 # Metadatos de citación científica
+├── pyproject.toml               # Configuración Python (numpy, scipy, networkx, matplotlib)
+├── README.md                    # Documentación teórica y guía de experimentos
+├── docs/
+│   └── index.html               # Esta aplicación web interactiva (GitHub Pages 0-deps)
+├── src/
+│   └── eco_hyperbolic/
+│       ├── __init__.py
+│       ├── geometry.py          # Métrica H², ley hiperbólica del coseno y disco de Poincaré
+│       ├── diel_thermodynamics.py # Ciclo solar L(t), T_eff(t) y probabilidad Fermi-Dirac p_ij(t)
+│       ├── network_dynamics.py  # Generación radial sinh(αr), tasas λ_area y percolación BFS
+│       └── viz.py               # Visualización científica en disco de Poincaré
+├── experiments/
+│   ├── 01_radial_event_scaling.py
+│   ├── 02_diel_connectivity_cycle.py
+│   └── 03_interactive_poincare_ecosystem.py
+└── tests/
+    └── test_geometry.py         # Verificación numérica de invariantes métricos H²</pre>
+
+        <div style="display:flex; flex-direction:column; gap:0.65rem; justify-content:space-between;">
+          <div style="font-size:0.84rem; color:var(--text-secondary); line-height:1.55;" data-i18n="repoDesc">
+            Esta vista previa ejecuta exactamente el mismo núcleo matemático propuesto para el repositorio Python, compilado a JavaScript nativo sin dependencias externas para despliegue directo en GitHub Pages (/docs). Puedes exportar los datos de la simulación actual en JSON o CSV para contrastarlos con los scripts de Python.
+          </div>
+          <pre class="code-tree"># Despliegue local o GitHub Pages:
+git clone https://github.com/amurlaniakea/hyperbolic-eco-net.git
+cd hyperbolic-eco-net
+# Abrir docs/index.html directamente en el navegador o activar GitHub Pages en /docs</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Epistemological Honesty & Peer-Reviewed References -->
+    <details class="epistemic-box">
+      <summary data-i18n="epistemicTitle">⚖ Alcance Epistemológico, Idealizaciones del Modelo y Literatura Científica Verificada</summary>
+      <div class="epistemic-content">
+        <p data-i18n="epistemicBody">
+          <strong>Nota de rigor científico:</strong> Este laboratorio implementa un modelo teórico mínimo viable en geometría hiperbólica bidimensional (curvatura constante K = −1). La identificación entre coordenada radial r y jerarquía energética, así como la parametrización del ciclo día/noche L(t) como una temperatura efectiva T_eff(t) en una distribución tipo Fermi-Dirac, constituyen abstracciones de física estadística diseñadas para explorar propiedades emergentes multiescala. No sustituyen modelos ecofisiológicos parametrizados con datos empíricos de campo ni ecuaciones completas de termodinámica fuera del equilibrio.
+        </p>
+        <ul class="ref-list">
+          <li>Krioukov, D., Papadopoulos, F., Kitsak, M., Vahdat, A., &amp; Boguñá, M. (2010). Hyperbolic geometry of complex networks. <em>Physical Review E</em>, 82(3), 036106. DOI: 10.1103/PhysRevE.82.036106</li>
+          <li>Papadopoulos, F., Kitsak, M., Serrano, M. Á., Boguñá, M., &amp; Krioukov, D. (2012). Popularity versus similarity in growing networks. <em>Nature</em>, 489(7417), 537–540. DOI: 10.1038/nature11459</li>
+          <li>Brown, J. H., Gillooly, J. F., Allen, A. P., Savage, V. M., &amp; West, G. B. (2004). Toward a metabolic theory of ecology. <em>Ecology</em>, 85(7), 1771–1789. DOI: 10.1890/03-9000</li>
+          <li>Blonder, B., Wey, T. W., Dornhaus, A., James, R., &amp; Sih, A. (2012). Temporal dynamics and network analysis. <em>Methods in Ecology and Evolution</em>, 3(6), 958–972. DOI: 10.1111/j.2041-210X.2012.00236.x</li>
+        </ul>
+      </div>
+    </details>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="author-tag">
+        <span>© 2026</span>
+        <a href="https://dev.to/magopredator" target="_blank" rel="noopener noreferrer" class="author-name">MagoPredator</a>
+        <span>·</span>
+        <a href="https://github.com/amurlaniakea/hyperbolic-eco-net" target="_blank" rel="noopener noreferrer" class="author-country">SPAIN</a>
+      </div>
+      <div class="footer-links">
+        <a href="https://dev.to/magopredator" target="_blank" rel="noopener noreferrer">dev.to/magopredator</a>
+        <a href="https://github.com/amurlaniakea/hyperbolic-eco-net" target="_blank" rel="noopener noreferrer">github.com/amurlaniakea/hyperbolic-eco-net</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /**
+     * Hyperbolic Eco-Net Lab (H^2 Poincaré Disk Simulator)
+     * Zero-dependency ES6+ scientific simulation engine for GitHub Pages.
+     */
+
+    // =========================================================================
+    // 1. TRILINGUAL I18N DICTIONARY (ES / FR / EN)
+    // =========================================================================
+    const I18N = {
+      es: {
+        appTitle: "Hyperbolic Eco-Net Lab",
+        motto1: "Tecnósfera al servicio de la Biósfera.",
+        motto2: "La Paz Es El Camino.",
+        btnTheme: "Tema",
+        btnPause: "Pausar Ciclo",
+        btnPlay: "Reanudar Ciclo",
+        btnRegen: "Regenerar Red",
+        kpiSolarPhase: "Fase Solar / Hora",
+        kpiTemp: "Temperatura Efectiva T_eff(t)",
+        kpiLinks: "Enlaces Activos / Densidad",
+        kpiGiant: "Componente Gigante S₁/N",
+        kpiGiantSub: "Percolación estructural",
+        kpiArea: "Área Hiperbólica A_ℍ²(R_max)",
+        regimeDay: "Régimen Diurno · Acoplamiento Global",
+        regimeTwilight: "Crepúsculo · Transición de Fase",
+        regimeNight: "Régimen Nocturno · Nichos Locales",
+        exp3Title: "Exp. 3 · Disco de Poincaré ℍ² Interactivo",
+        legSun: "Nodo Solar Central (r=0)",
+        legReg: "Nodos Regionales (1.2 ≤ r ≤ 2.6)",
+        legPeri: "Micro-nodos Periféricos (r > 2.6)",
+        legFlash: "Destello Micro-suceso λ_area(r,t)",
+        inspNode: "Nodo:",
+        inspCoord: "Polar (r, θ):",
+        inspPoincare: "Poincaré (u_x, u_y):",
+        inspDeg: "Grado k_i(t):",
+        inspRate: "Tasa λ_area:",
+        ctrlHour: "Hora Solar (0h–24h)",
+        ctrlRmax: "Radio Máximo R_max",
+        ctrlAlpha: "Crecimiento Radial α",
+        ctrlDeltaT: "Amplitud Térmica ΔT",
+        ctrlNodes: "Número de Nodos N",
+        ctrlSpeed: "Velocidad Ciclo",
+        exp1Title: "Exp. 1 · Escalado Exponencial Radial",
+        exp2Title: "Exp. 2 · Ciclo Día/Noche y Conectividad",
+        repoTitle: "Arquitectura del Repositorio GitHub & Exportación Reproducible",
+        btnCopyTree: "Copiar Estructura",
+        repoDesc: "Esta vista previa ejecuta exactamente el mismo núcleo matemático propuesto para el repositorio Python, compilado a JavaScript nativo sin dependencias externas para despliegue directo en GitHub Pages (/docs). Puedes exportar los datos de la simulación actual en JSON o CSV para contrastarlos con los scripts de Python.",
+        epistemicTitle: "⚖ Alcance Epistemológico, Idealizaciones del Modelo y Literatura Científica Verificada",
+        epistemicBody: "Nota de rigor científico: Este laboratorio implementa un modelo teórico mínimo viable en geometría hiperbólica bidimensional (curvatura constante K = −1). La identificación entre coordenada radial r y jerarquía energética, así como la parametrización del ciclo día/noche L(t) como una temperatura efectiva T_eff(t) en una distribución tipo Fermi-Dirac, constituyen abstracciones de física estadística diseñadas para explorar propiedades emergentes multiescala. No sustituyen modelos ecofisiológicos parametrizados con datos empíricos de campo ni ecuaciones completas de termodinámica fuera del equilibrio.",
+        toastCopied: "Estructura del repositorio copiada al portapapeles.",
+        toastRegen: "Nuevo ecosistema hiperbólico generado.",
+        toastExport: "Archivo descargado correctamente."
+      },
+      fr: {
+        appTitle: "Hyperbolic Eco-Net Lab",
+        motto1: "Technosphère au service de la Biosphère.",
+        motto2: "La Paix Est Le Chemin.",
+        btnTheme: "Thème",
+        btnPause: "Pause Cycle",
+        btnPlay: "Reprendre Cycle",
+        btnRegen: "Régénérer Réseau",
+        kpiSolarPhase: "Phase Solaire / Heure",
+        kpiTemp: "Température Effective T_eff(t)",
+        kpiLinks: "Liens Actifs / Densité",
+        kpiGiant: "Composante Géante S₁/N",
+        kpiGiantSub: "Percolation structurelle",
+        kpiArea: "Aire Hyperbolique A_ℍ²(R_max)",
+        regimeDay: "Régime Diurne · Couplage Global",
+        regimeTwilight: "Crépuscule · Transition de Phase",
+        regimeNight: "Régime Nocturne · Niches Locales",
+        exp3Title: "Exp. 3 · Disque de Poincaré ℍ² Interactif",
+        legSun: "Nœud Solaire Central (r=0)",
+        legReg: "Nœuds Régionaux (1.2 ≤ r ≤ 2.6)",
+        legPeri: "Micro-nœuds Périphériques (r > 2.6)",
+        legFlash: "Éclat Micro-événement λ_area(r,t)",
+        inspNode: "Nœud :",
+        inspCoord: "Polaire (r, θ) :",
+        inspPoincare: "Poincaré (u_x, u_y) :",
+        inspDeg: "Degré k_i(t) :",
+        inspRate: "Taux λ_area :",
+        ctrlHour: "Heure Solaire (0h–24h)",
+        ctrlRmax: "Rayon Maximal R_max",
+        ctrlAlpha: "Croissance Radiale α",
+        ctrlDeltaT: "Amplitude Thermique ΔT",
+        ctrlNodes: "Nombre de Nœuds N",
+        ctrlSpeed: "Vitesse du Cycle",
+        exp1Title: "Exp. 1 · Mise à l'Échelle Exponentielle Radiale",
+        exp2Title: "Exp. 2 · Cycle Jour/Nuit et Connectivité",
+        repoTitle: "Architecture du Dépôt GitHub & Exportation Reproductible",
+        btnCopyTree: "Copier Arborescence",
+        repoDesc: "Cet aperçu exécute le même noyau mathématique que le dépôt Python proposé, compilé en JavaScript natif sans dépendances externes pour un déploiement direct sur GitHub Pages (/docs). Exportez les données en JSON ou CSV pour les comparer aux scripts Python.",
+        epistemicTitle: "⚖ Portée Épistémologique, Idéalisations du Modèle et Littérature Scientifique Vérifiée",
+        epistemicBody: "Note de rigueur scientifique : Ce laboratoire implémente un modèle théorique minimal viable en géométrie hyperbolique bidimensionnelle (courbure constante K = −1). L'identification entre la coordonnée radiale r et la hiérarchie énergétique, ainsi que la paramétrisation du cycle jour/nuit L(t) comme température effective T_eff(t) dans une distribution de Fermi-Dirac, sont des abstractions de physique statistique conçues pour explorer les propriétés émergentes multi-échelles.",
+        toastCopied: "Arborescence du dépôt copiée.",
+        toastRegen: "Nouvel écosystème hyperbolique généré.",
+        toastExport: "Fichier téléchargé avec succès."
+      },
+      en: {
+        appTitle: "Hyperbolic Eco-Net Lab",
+        motto1: "Technosphere at the service of the Biosphere.",
+        motto2: "Peace Is The Way.",
+        btnTheme: "Theme",
+        btnPause: "Pause Cycle",
+        btnPlay: "Resume Cycle",
+        btnRegen: "Regenerate Net",
+        kpiSolarPhase: "Solar Phase / Hour",
+        kpiTemp: "Effective Temperature T_eff(t)",
+        kpiLinks: "Active Links / Density",
+        kpiGiant: "Giant Component S₁/N",
+        kpiGiantSub: "Structural percolation",
+        kpiArea: "Hyperbolic Area A_ℍ²(R_max)",
+        regimeDay: "Daytime Regime · Global Coupling",
+        regimeTwilight: "Twilight · Phase Transition",
+        regimeNight: "Nocturnal Regime · Local Niches",
+        exp3Title: "Exp. 3 · Interactive ℍ² Poincaré Disk",
+        legSun: "Central Solar Hub (r=0)",
+        legReg: "Regional Hubs (1.2 ≤ r ≤ 2.6)",
+        legPeri: "Peripheral Micro-Nodes (r > 2.6)",
+        legFlash: "Local Micro-Event Flash λ_area(r,t)",
+        inspNode: "Node:",
+        inspCoord: "Polar (r, θ):",
+        inspPoincare: "Poincaré (u_x, u_y):",
+        inspDeg: "Degree k_i(t):",
+        inspRate: "Rate λ_area:",
+        ctrlHour: "Solar Hour (0h–24h)",
+        ctrlRmax: "Max Radius R_max",
+        ctrlAlpha: "Radial Growth α",
+        ctrlDeltaT: "Thermal Amplitude ΔT",
+        ctrlNodes: "Node Count N",
+        ctrlSpeed: "Cycle Speed",
+        exp1Title: "Exp. 1 · Radial Exponential Scaling",
+        exp2Title: "Exp. 2 · Diel Cycle & Connectivity",
+        repoTitle: "GitHub Repository Architecture & Reproducible Export",
+        btnCopyTree: "Copy Structure",
+        repoDesc: "This live preview runs the exact mathematical core designed for the Python repository, compiled to zero-dependency vanilla ES6+ JavaScript for direct GitHub Pages (/docs) hosting. Export current simulation data as JSON or CSV to benchmark against the Python scripts.",
+        epistemicTitle: "⚖ Epistemological Scope, Model Idealizations & Peer-Reviewed Literature",
+        epistemicBody: "Scientific rigor note: This laboratory implements a minimal viable theoretical model in two-dimensional hyperbolic geometry (constant curvature K = −1). Mapping the radial coordinate r to energetic hierarchy and parameterizing the diel cycle L(t) as an effective temperature T_eff(t) in a Fermi-Dirac connection kernel are statistical-physics abstractions built to explore multiscale emergent dynamics. They do not replace empirically parameterized field models or full non-equilibrium thermodynamics.",
+        toastCopied: "Repository structure copied to clipboard.",
+        toastRegen: "New hyperbolic ecosystem generated.",
+        toastExport: "File downloaded successfully."
+      }
+    };
+
+    // =========================================================================
+    // 2. EXACT HYPERBOLIC GEOMETRY ENGINE (H^2 POINCARÉ DISK, K = -1)
+    // =========================================================================
+    const HyperbolicGeo = {
+      /**
+       * Hyperbolic area of a disk of radius r: A_{H^2}(r) = 2 * pi * (cosh(r) - 1)
+       */
+      area(r) {
+        return 2 * Math.PI * (Math.cosh(r) - 1);
+      },
+
+      /**
+       * Map hyperbolic polar coordinates (r, theta) to Euclidean Poincaré disk (ux, uy)
+       * |u| = tanh(r / 2) < 1
+       */
+      polarToPoincare(r, theta) {
+        const rho = Math.tanh(r / 2);
+        return {
+          ux: rho * Math.cos(theta),
+          uy: rho * Math.sin(theta),
+          rho
+        };
+      },
+
+      /**
+       * Exact hyperbolic law of cosines for distance x_ij between (r1, t1) and (r2, t2)
+       * cosh(x_ij) = cosh(r1)*cosh(r2) - sinh(r1)*sinh(r2)*cos(delta_theta)
+       */
+      distance(r1, t1, r2, t2) {
+        if (r1 === 0) return r2;
+        if (r2 === 0) return r1;
+        const dTheta = Math.PI - Math.abs(Math.PI - Math.abs(t1 - t2));
+        const val = Math.cosh(r1) * Math.cosh(r2) - Math.sinh(r1) * Math.sinh(r2) * Math.cos(dTheta);
+        return Math.acosh(Math.max(1.0, val));
+      },
+
+      /**
+       * Inverse transform sampling for radial density p(r) ~ sinh(alpha * r) on [rMin, rMax]
+       * CDF F(r) = (cosh(alpha*r) - cosh(alpha*rMin)) / (cosh(alpha*rMax) - cosh(alpha*rMin))
+       */
+      sampleRadialSinh(rMin, rMax, alpha, uRand) {
+        const cMin = Math.cosh(alpha * rMin);
+        const cMax = Math.cosh(alpha * rMax);
+        const target = cMin + uRand * (cMax - cMin);
+        return Math.acosh(Math.max(1.0, target)) / alpha;
+      },
+
+      /**
+       * Compute orthogonal circular arc in the Poincaré disk representing the exact
+       * hyperbolic geodesic between u1=(x1,y1) and u2=(x2,y2).
+       * Returns null if points are collinear with origin (straight diameter).
+       */
+      geodesicArc(x1, y1, x2, y2) {
+        const det = x1 * y2 - y1 * x2;
+        if (Math.abs(det) < 1e-4) {
+          return null; // Straight line through origin
+        }
+        const r1Sq = x1 * x1 + y1 * y1;
+        const r2Sq = x2 * x2 + y2 * y2;
+        const cx = (y2 * (r1Sq + 1) - y1 * (r2Sq + 1)) / (2 * det);
+        const cy = (x1 * (r2Sq + 1) - x2 * (r1Sq + 1)) / (2 * det);
+        const radius = Math.sqrt(Math.max(0, cx * cx + cy * cy - 1));
+        const a1 = Math.atan2(y1 - cy, x1 - cx);
+        const a2 = Math.atan2(y2 - cy, x2 - cx);
+
+        // Choose shorter arc inside unit disk
+        let diff = a2 - a1;
+        while (diff <= -Math.PI) diff += 2 * Math.PI;
+        while (diff > Math.PI) diff -= 2 * Math.PI;
+        const anticlockwise = diff < 0;
+        return { cx, cy, radius, a1, a2, anticlockwise };
+      }
+    };
+
+    // =========================================================================
+    // 3. SIMULATION STATE & THERMODYNAMIC DIEL MODEL
+    // =========================================================================
+    const state = {
+      lang: 'es',
+      theme: 'dark',
+      playing: true,
+      hour: 12.0,       // [0, 24)
+      rMax: 4.4,
+      alpha: 0.85,
+      tMin: 0.25,
+      deltaT: 1.10,
+      nodeCount: 75,
+      speed: 1.0,
+      nodes: [],
+      distMatrix: [],
+      activeEdges: [],
+      flashes: [],
+      dielSeries: [],
+      selectedNodeId: 0,
+      hoveredNodeId: null,
+      lastFrameTime: performance.now(),
+      eventsPerSec: 0
+    };
+
+    /**
+     * Solar luminosity L(t) in [0, 1] peaking at 12:00h (phase = pi/2)
+     * Night occurs between 18:00h and 06:00h where L(t) = 0.
+     */
+    function computeDielState(hour) {
+      const phi = ((hour - 6.0) / 24.0) * 2 * Math.PI;
+      const L = Math.max(0, Math.sin(phi));
+      const Teff = state.tMin + state.deltaT * L;
+      // Chemical potential / interaction reach threshold mu(t)
+      // During daytime, solar energy expands cross-scale coupling; at night, interactions localize
+      const mu = 2.15 + 1.35 * L;
+      return { phi, L, Teff, mu };
+    }
+
+    /**
+     * Fermi-Dirac connection probability p_ij(t)
+     */
+    function connectionProb(xij, ri, rj, L, Teff, mu) {
+      // Solar hub (r=0) has an energetic boost proportional to L(t)
+      const solarBoost = (ri === 0 || rj === 0) ? 0.65 * L : 0.0;
+      const exponent = (xij - (mu + solarBoost)) / Math.max(0.08, Teff);
+      if (exponent > 35) return 0;
+      if (exponent < -35) return 1;
+      return 1 / (1 + Math.exp(exponent));
+    }
+
+    /**
+     * Local micro-event rate per unit hyperbolic area:
+     * lambda_area(r, t) = lambda_0 * exp(alpha * r) * Phi_luz(L(t), r)
+     */
+    function localEventRate(r, L) {
+      const lambda0 = 0.035;
+      // Central hub peaks with solar radiation; peripheral niches maintain nocturnal metabolic turnover
+      const phiLight = r < 1.0
+        ? (0.15 + 1.35 * L)
+        : (0.65 + 0.55 * (1 - 0.5 * L));
+      return lambda0 * Math.exp(state.alpha * r) * phiLight;
+    }
+
+    /**
+     * Generate hierarchical ecosystem nodes on H^2 and precompute exact distances
+     */
+    function generateEcosystem() {
+      const N = state.nodeCount;
+      const nodes = [];
+
+      // Tier 0: Central Solar / Global Energy Hub at r = 0
+      nodes.push({
+        id: 0,
+        tier: 'solar',
+        r: 0,
+        theta: 0,
+        ux: 0,
+        uy: 0,
+        degree: 0,
+        rate: 0
+      });
+
+      // Tier 1: Regional Ecological Hubs (~18% of nodes) at r in [1.2, 2.55]
+      const nRegional = Math.max(4, Math.round(N * 0.18));
+      for (let i = 1; i <= nRegional; i++) {
+        const r = HyperbolicGeo.sampleRadialSinh(1.2, Math.min(2.55, state.rMax - 0.4), state.alpha * 0.7, Math.random());
+        const theta = (2 * Math.PI * (i - 1)) / nRegional + (Math.random() - 0.5) * 0.35;
+        const { ux, uy } = HyperbolicGeo.polarToPoincare(r, theta);
+        nodes.push({
+          id: i,
+          tier: 'regional',
+          r,
+          theta: (theta + 2 * Math.PI) % (2 * Math.PI),
+          ux,
+          uy,
+          degree: 0,
+          rate: 0
+        });
+      }
+
+      // Tier 2: Peripheral Local Micro-Nodes sampled exponentially ~ sinh(alpha * r)
+      const rStartPeri = Math.min(2.6, state.rMax - 0.3);
+      for (let i = nRegional + 1; i < N; i++) {
+        const r = HyperbolicGeo.sampleRadialSinh(rStartPeri, state.rMax, state.alpha, Math.random());
+        const theta = Math.random() * 2 * Math.PI;
+        const { ux, uy } = HyperbolicGeo.polarToPoincare(r, theta);
+        nodes.push({
+          id: i,
+          tier: 'peripheral',
+          r,
+          theta,
+          ux,
+          uy,
+          degree: 0,
+          rate: 0
+        });
+      }
+
+      // Precompute symmetric hyperbolic distance matrix x_ij
+      const distMatrix = Array.from({ length: N }, () => new Float32Array(N));
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+          const d = HyperbolicGeo.distance(nodes[i].r, nodes[i].theta, nodes[j].r, nodes[j].theta);
+          distMatrix[i][j] = d;
+          distMatrix[j][i] = d;
+        }
+      }
+
+      state.nodes = nodes;
+      state.distMatrix = distMatrix;
+      state.flashes = [];
+      if (state.selectedNodeId >= N) state.selectedNodeId = 0;
+
+      recomputeDielSeries();
+      evaluateNetworkAtCurrentHour();
+    }
+
+    /**
+     * Evaluate active links, giant component (BFS), and node metrics for a given hour
+     */
+    function evaluateNetwork(hour, collectEdges = false) {
+      const { L, Teff, mu } = computeDielState(hour);
+      const N = state.nodes.length;
+      const adj = Array.from({ length: N }, () => []);
+      const edges = [];
+      let totalProbLinks = 0;
+
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+          const xij = state.distMatrix[i][j];
+          const p = connectionProb(xij, state.nodes[i].r, state.nodes[j].r, L, Teff, mu);
+          totalProbLinks += p;
+          // Deterministic threshold + smooth band for crisp visual continuity
+          if (p >= 0.48) {
+            adj[i].push(j);
+            adj[j].push(i);
+            if (collectEdges) {
+              edges.push({ i, j, p, xij });
+            }
+          }
+        }
+      }
+
+      // BFS to compute Giant Connected Component S1
+      const visited = new Uint8Array(N);
+      let maxComp = 0;
+      for (let i = 0; i < N; i++) {
+        if (!visited[i]) {
+          let size = 0;
+          const queue = [i];
+          visited[i] = 1;
+          while (queue.length > 0) {
+            const u = queue.shift();
+            size++;
+            const neighbors = adj[u];
+            for (let k = 0; k < neighbors.length; k++) {
+              const v = neighbors[k];
+              if (!visited[v]) {
+                visited[v] = 1;
+                queue.push(v);
+              }
+            }
+          }
+          if (size > maxComp) maxComp = size;
+        }
+      }
+
+      const maxPossibleEdges = (N * (N - 1)) / 2;
+      const density = maxPossibleEdges > 0 ? edges.length / maxPossibleEdges : (totalProbLinks / maxPossibleEdges);
+      const expectedDensity = maxPossibleEdges > 0 ? totalProbLinks / maxPossibleEdges : 0;
+
+      return {
+        hour,
+        L,
+        Teff,
+        mu,
+        adj,
+        edges,
+        edgeCount: edges.length,
+        density: collectEdges ? density : expectedDensity,
+        expectedDensity,
+        giantRatio: N > 0 ? maxComp / N : 0
+      };
+    }
+
+    function evaluateNetworkAtCurrentHour() {
+      const res = evaluateNetwork(state.hour, true);
+      state.activeEdges = res.edges;
+      for (let i = 0; i < state.nodes.length; i++) {
+        state.nodes[i].degree = res.adj[i].length;
+        state.nodes[i].rate = localEventRate(state.nodes[i].r, res.L);
+      }
+      updateTelemetryUI(res);
+    }
+
+    /**
+     * Precompute 48-step 24h diel time series for Experiment 2 chart & CSV export
+     */
+    function recomputeDielSeries() {
+      const steps = 48;
+      const series = [];
+      for (let s = 0; s <= steps; s++) {
+        const h = (s / steps) * 24.0;
+        const res = evaluateNetwork(h, true);
+        series.push({
+          hour: Number(h.toFixed(2)),
+          L: Number(res.L.toFixed(4)),
+          Teff: Number(res.Teff.toFixed(4)),
+          density: Number(res.density.toFixed(4)),
+          giantRatio: Number(res.giantRatio.toFixed(4)),
+          activeEdges: res.edgeCount
+        });
+      }
+      state.dielSeries = series;
+    }
+
+    // =========================================================================
+    // 4. CANVAS RENDERERS (RETINA DPI SCALING)
+    // =========================================================================
+    function setupHiDPICanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, width: rect.width, height: rect.height };
+    }
+
+    function getThemeColors() {
+      const isDark = state.theme === 'dark';
+      return {
+        isDark,
+        bg: isDark ? '#04070d' : '#f1f5f9',
+        diskFill: isDark ? '#080d18' : '#ffffff',
+        border: isDark ? 'rgba(0, 243, 255, 0.35)' : 'rgba(2, 132, 199, 0.45)',
+        ring: isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.12)',
+        text: isDark ? '#94a3b8' : '#475569',
+        textStrong: isDark ? '#f1f5f9' : '#0f172a',
+        cyan: isDark ? '#00f3ff' : '#0284c7',
+        gold: isDark ? '#fbbf24' : '#d97706',
+        emerald: isDark ? '#10b981' : '#059669',
+        indigo: isDark ? '#818cf8' : '#4f46e5',
+        rose: isDark ? '#fb7185' : '#e11d48'
+      };
+    }
+
+    /**
+     * Render Experiment 3: Interactive Poincaré Disk Canvas
+     */
+    function renderPoincareDisk(dt) {
+      const canvas = document.getElementById('poincareCanvas');
+      const { ctx, width, height } = setupHiDPICanvas(canvas);
+      const colors = getThemeColors();
+      const { L, Teff, mu } = computeDielState(state.hour);
+
+      ctx.clearRect(0, 0, width, height);
+
+      const cx = width / 2;
+      const cy = height / 2;
+      const R = Math.min(width, height) * 0.44;
+
+      // Ambient solar aura modulated by L(t)
+      const grad = ctx.createRadialGradient(cx, cy, R * 0.02, cx, cy, R);
+      if (colors.isDark) {
+        grad.addColorStop(0, `rgba(251, 191, 36, ${0.06 + 0.16 * L})`);
+        grad.addColorStop(0.45, `rgba(0, 243, 255, ${0.02 + 0.05 * L})`);
+        grad.addColorStop(1, '#060a12');
+      } else {
+        grad.addColorStop(0, `rgba(217, 119, 6, ${0.08 + 0.16 * L})`);
+        grad.addColorStop(0.5, `rgba(2, 132, 199, ${0.03 + 0.04 * L})`);
+        grad.addColorStop(1, '#ffffff');
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, 2 * Math.PI);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.lineWidth = 1.75;
+      ctx.strokeStyle = colors.border;
+      ctx.stroke();
+
+      // Concentric hyperbolic radius rings (r = 1, 2, 3, 4, 5)
+      ctx.font = '10px monospace';
+      for (let r = 1; r <= Math.floor(state.rMax); r++) {
+        const rho = Math.tanh(r / 2);
+        const radPx = rho * R;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radPx, 0, 2 * Math.PI);
+        ctx.strokeStyle = colors.ring;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = colors.text;
+        ctx.fillText(`r=${r}`, cx + 4, cy - radPx + 11);
+      }
+
+      // Draw hyperbolic geodesics for active edges
+      const focusId = state.hoveredNodeId !== null ? state.hoveredNodeId : state.selectedNodeId;
+
+      for (let idx = 0; idx < state.activeEdges.length; idx++) {
+        const e = state.activeEdges[idx];
+        const n1 = state.nodes[e.i];
+        const n2 = state.nodes[e.j];
+        const isHighlighted = (e.i === focusId || e.j === focusId);
+
+        const x1 = cx + n1.ux * R;
+        const y1 = cy + n1.uy * R;
+        const x2 = cx + n2.ux * R;
+        const y2 = cy + n2.uy * R;
+
+        const isSolarLink = (e.i === 0 || e.j === 0);
+        let strokeColor;
+        if (isHighlighted) {
+          strokeColor = colors.gold;
+        } else if (isSolarLink) {
+          strokeColor = colors.isDark
+            ? `rgba(251, 191, 36, ${0.18 + 0.35 * e.p})`
+            : `rgba(217, 119, 6, ${0.22 + 0.35 * e.p})`;
+        } else {
+          strokeColor = colors.isDark
+            ? `rgba(0, 243, 255, ${0.08 + 0.24 * e.p})`
+            : `rgba(2, 132, 199, ${0.10 + 0.24 * e.p})`;
+        }
+
+        ctx.beginPath();
+        const arc = HyperbolicGeo.geodesicArc(n1.ux, n1.uy, n2.ux, n2.uy);
+        if (!arc || arc.radius > 40) {
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+        } else {
+          ctx.arc(
+            cx + arc.cx * R,
+            cy + arc.cy * R,
+            arc.radius * R,
+            arc.a1,
+            arc.a2,
+            arc.anticlockwise
+          );
+        }
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = isHighlighted ? 1.8 : (isSolarLink ? 1.15 : 0.75);
+        ctx.stroke();
+      }
+
+      // Stochastic local micro-event flashes proportional to lambda_area(r, t)
+      let spawnedCount = 0;
+      for (let i = 0; i < state.nodes.length; i++) {
+        const node = state.nodes[i];
+        // Probability of flash in dt seconds (capped for visual clarity)
+        const prob = Math.min(0.35, node.rate * dt * 0.22);
+        if (Math.random() < prob) {
+          state.flashes.push({
+            ux: node.ux,
+            uy: node.uy,
+            age: 0,
+            maxAge: 0.75,
+            isCentral: node.tier === 'solar'
+          });
+          spawnedCount++;
+        }
+      }
+      if (dt > 0) {
+        state.eventsPerSec = Math.round(
+          state.nodes.reduce((acc, n) => acc + n.rate, 0)
+        );
+      }
+
+      // Render & update flashes
+      for (let f = state.flashes.length - 1; f >= 0; f--) {
+        const fl = state.flashes[f];
+        fl.age += dt;
+        if (fl.age >= fl.maxAge) {
+          state.flashes.splice(f, 1);
+          continue;
+        }
+        const prog = fl.age / fl.maxAge;
+        const alpha = 1 - prog;
+        const rad = (fl.isCentral ? 16 : 9) * prog + 2;
+        ctx.beginPath();
+        ctx.arc(cx + fl.ux * R, cy + fl.uy * R, rad, 0, 2 * Math.PI);
+        ctx.strokeStyle = fl.isCentral
+          ? `rgba(251, 191, 36, ${alpha * 0.85})`
+          : `rgba(251, 113, 133, ${alpha * 0.85})`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Render ecosystem nodes
+      for (let i = state.nodes.length - 1; i >= 0; i--) {
+        const node = state.nodes[i];
+        const px = cx + node.ux * R;
+        const py = cy + node.uy * R;
+        const isSelected = node.id === focusId;
+
+        let radius = 3.2;
+        let fill = colors.emerald;
+
+        if (node.tier === 'solar') {
+          radius = 7.5 + 3.5 * L;
+          fill = colors.gold;
+        } else if (node.tier === 'regional') {
+          radius = 4.8;
+          fill = colors.cyan;
+        } else {
+          // Hyperbolic visual foreshortening near boundary
+          radius = Math.max(2.3, 3.8 * (1 - 0.35 * Math.tanh(node.r / 2)));
+          fill = colors.emerald;
+        }
+
+        if (isSelected) {
+          ctx.beginPath();
+          ctx.arc(px, py, radius + 4.5, 0, 2 * Math.PI);
+          ctx.strokeStyle = colors.gold;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(px, py, radius, 0, 2 * Math.PI);
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+
+      // Update overlay badges
+      document.getElementById('sunBadge').textContent =
+        `☀ L(t) = ${L.toFixed(2)} | T_eff = ${Teff.toFixed(2)} | μ = ${mu.toFixed(2)}`;
+      document.getElementById('eventsBadge').textContent =
+        `⚡ Σλ_area: ${state.eventsPerSec.toFixed(0)} ev/s`;
+    }
+
+    /**
+     * Render Experiment 1: Exponential Radial Scaling Chart
+     */
+    function renderScalingChart() {
+      const canvas = document.getElementById('scalingCanvas');
+      const { ctx, width, height } = setupHiDPICanvas(canvas);
+      const colors = getThemeColors();
+
+      ctx.clearRect(0, 0, width, height);
+
+      const padL = 46, padR = 18, padT = 22, padB = 30;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+
+      // Grid & axes
+      ctx.strokeStyle = colors.ring;
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (g / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+      }
+
+      const rMax = state.rMax;
+      const maxArea = HyperbolicGeo.area(rMax);
+      const maxLogArea = Math.log10(Math.max(10, maxArea));
+
+      // Curve 1: log10(A_{H^2}(r) + 1) theoretical hyperbolic area growth
+      ctx.beginPath();
+      const steps = 60;
+      for (let s = 0; s <= steps; s++) {
+        const r = (s / steps) * rMax;
+        const val = Math.log10(HyperbolicGeo.area(r) + 1);
+        const x = padL + (r / rMax) * plotW;
+        const y = padT + plotH - (val / maxLogArea) * plotH;
+        if (s === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = colors.purple;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Curve 2: Normalized local event rate lambda_area(r, t)
+      const { L } = computeDielState(state.hour);
+      const maxRate = localEventRate(rMax, L);
+      ctx.beginPath();
+      for (let s = 0; s <= steps; s++) {
+        const r = (s / steps) * rMax;
+        const rate = localEventRate(r, L);
+        const x = padL + (r / rMax) * plotW;
+        const y = padT + plotH - (rate / Math.max(0.01, maxRate)) * plotH;
+        if (s === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = colors.rose;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Empirical cumulative node distribution curve
+      const sortedR = state.nodes.map(n => n.r).sort((a, b) => a - b);
+      ctx.beginPath();
+      for (let i = 0; i < sortedR.length; i++) {
+        const x = padL + (sortedR[i] / rMax) * plotW;
+        const y = padT + plotH - ((i + 1) / sortedR.length) * plotH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = colors.emerald;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Labels
+      ctx.font = '10px monospace';
+      ctx.fillStyle = colors.text;
+      ctx.fillText('0', padL - 4, padT + plotH + 14);
+      ctx.fillText(`r = ${rMax.toFixed(1)}`, padL + plotW - 36, padT + plotH + 14);
+      ctx.fillText(`10^${maxLogArea.toFixed(1)}`, 4, padT + 8);
+      ctx.fillText('0', 22, padT + plotH);
+
+      // Mini Legend
+      ctx.fillStyle = colors.purple;
+      ctx.fillText('— log₁₀ A_ℍ²(r)', padL + 6, padT + 12);
+      ctx.fillStyle = colors.emerald;
+      ctx.fillText('— N(<r)/N', padL + 115, padT + 12);
+      ctx.fillStyle = colors.rose;
+      ctx.fillText('-- λ_area(r,t)', padL + 195, padT + 12);
+    }
+
+    /**
+     * Render Experiment 2: Diel Cycle Connectivity & Giant Component Time Series
+     */
+    function renderDielChart() {
+      const canvas = document.getElementById('dielCanvas');
+      const { ctx, width, height } = setupHiDPICanvas(canvas);
+      const colors = getThemeColors();
+
+      ctx.clearRect(0, 0, width, height);
+
+      const padL = 42, padR = 18, padT = 22, padB = 30;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+
+      // Nighttime shading (0h-6h and 18h-24h)
+      ctx.fillStyle = colors.isDark ? 'rgba(15, 23, 42, 0.55)' : 'rgba(203, 213, 225, 0.45)';
+      ctx.fillRect(padL, padT, plotW * 0.25, plotH);
+      ctx.fillRect(padL + plotW * 0.75, padT, plotW * 0.25, plotH);
+
+      // Horizontal grid lines
+      ctx.strokeStyle = colors.ring;
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (g / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+      }
+
+      const series = state.dielSeries;
+      if (series.length > 1) {
+        // 1. Luminosity L(t)
+        ctx.beginPath();
+        series.forEach((pt, idx) => {
+          const x = padL + (pt.hour / 24) * plotW;
+          const y = padT + plotH - pt.L * plotH;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = colors.gold;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 2. Giant Component S1/N
+        ctx.beginPath();
+        series.forEach((pt, idx) => {
+          const x = padL + (pt.hour / 24) * plotW;
+          const y = padT + plotH - pt.giantRatio * plotH;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = colors.indigo;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // 3. Link Density (scaled x2.5 for visual readability)
+        ctx.beginPath();
+        series.forEach((pt, idx) => {
+          const x = padL + (pt.hour / 24) * plotW;
+          const scaledD = Math.min(1, pt.density * 2.5);
+          const y = padT + plotH - scaledD * plotH;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = colors.cyan;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+
+      // Current Solar Hour Vertical Cursor
+      const curX = padL + (state.hour / 24) * plotW;
+      ctx.beginPath();
+      ctx.moveTo(curX, padT);
+      ctx.lineTo(curX, padT + plotH);
+      ctx.strokeStyle = colors.rose;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Axis labels
+      ctx.font = '10px monospace';
+      ctx.fillStyle = colors.text;
+      ctx.fillText('00h', padL - 6, padT + plotH + 14);
+      ctx.fillText('06h', padL + plotW * 0.25 - 8, padT + plotH + 14);
+      ctx.fillText('12h', padL + plotW * 0.50 - 8, padT + plotH + 14);
+      ctx.fillText('18h', padL + plotW * 0.75 - 8, padT + plotH + 14);
+      ctx.fillText('24h', padL + plotW - 14, padT + plotH + 14);
+      ctx.fillText('1.0', 14, padT + 8);
+      ctx.fillText('0.0', 14, padT + plotH);
+
+      // Mini Legend
+      ctx.fillStyle = colors.gold;
+      ctx.fillText('— L(t)', padL + 6, padT + 12);
+      ctx.fillStyle = colors.indigo;
+      ctx.fillText('— S₁/N', padL + 58, padT + 12);
+      ctx.fillStyle = colors.cyan;
+      ctx.fillText('— 2.5·ρ_net(t)', padL + 112, padT + 12);
+    }
+
+    // =========================================================================
+    // 5. UI TELEMETRY & INTERACTION HANDLERS
+    // =========================================================================
+    function updateTelemetryUI(res) {
+      const dict = I18N[state.lang];
+      const hh = Math.floor(state.hour).toString().padStart(2, '0');
+      const mm = Math.floor((state.hour % 1) * 60).toString().padStart(2, '0');
+
+      document.getElementById('kpiHour').textContent = `${hh}:${mm} · L=${res.L.toFixed(2)}`;
+      let regimeText = dict.regimeNight;
+      if (res.L > 0.55) regimeText = dict.regimeDay;
+      else if (res.L > 0.05) regimeText = dict.regimeTwilight;
+      document.getElementById('kpiRegime').textContent = regimeText;
+
+      document.getElementById('kpiTemp').textContent = res.Teff.toFixed(3);
+      const maxEdges = (state.nodes.length * (state.nodes.length - 1)) / 2;
+      const pct = maxEdges > 0 ? ((res.edgeCount / maxEdges) * 100).toFixed(1) : '0.0';
+      document.getElementById('kpiLinks').textContent = `${res.edgeCount} / ${pct}%`;
+
+      const avgDeg = state.nodes.length > 0 ? (2 * res.edgeCount) / state.nodes.length : 0;
+      document.getElementById('kpiAvgDeg').textContent = `⟨k⟩ = ${avgDeg.toFixed(2)}`;
+
+      document.getElementById('kpiGiant').textContent = `${(res.giantRatio * 100).toFixed(1)}%`;
+      document.getElementById('kpiArea').textContent = HyperbolicGeo.area(state.rMax).toFixed(1);
+
+      // Update Node Inspector
+      const inspectId = state.hoveredNodeId !== null ? state.hoveredNodeId : state.selectedNodeId;
+      const node = state.nodes[inspectId] || state.nodes[0];
+      if (node) {
+        document.getElementById('inspId').textContent = `#${node.id} (${node.tier})`;
+        document.getElementById('inspPolar').textContent = `r=${node.r.toFixed(2)}, θ=${node.theta.toFixed(2)}`;
+        document.getElementById('inspEuclid').textContent = `(${node.ux.toFixed(2)}, ${node.uy.toFixed(2)})`;
+        document.getElementById('inspDeg').textContent = `${node.degree}`;
+        document.getElementById('inspRate').textContent = `${node.rate.toFixed(2)} ev/s`;
+      }
+    }
+
+    function applyLanguage(lang) {
+      state.lang = lang;
+      const dict = I18N[lang];
+      document.documentElement.lang = lang;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+
+      document.getElementById('playLabel').textContent = state.playing ? dict.btnPause : dict.btnPlay;
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+
+      evaluateNetworkAtCurrentHour();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(I18N[state.lang].toastExport);
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS & ANIMATION LOOP
+    // =========================================================================
+    function bindEvents() {
+      // Language buttons
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+      });
+
+      // Theme toggle
+      document.getElementById('btnTheme').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        renderScalingChart();
+        renderDielChart();
+      });
+
+      // Play / Pause diel cycle
+      document.getElementById('btnPlayPause').addEventListener('click', () => {
+        state.playing = !state.playing;
+        const dict = I18N[state.lang];
+        const btn = document.getElementById('btnPlayPause');
+        btn.innerHTML = `${state.playing ? '⏸' : '▶'} <span id="playLabel">${state.playing ? dict.btnPause : dict.btnPlay}</span>`;
+      });
+
+      // Regenerate ecosystem
+      document.getElementById('btnRegen').addEventListener('click', () => {
+        generateEcosystem();
+        renderScalingChart();
+        renderDielChart();
+        showToast(I18N[state.lang].toastRegen);
+      });
+
+      // Sliders
+      const sliderHour = document.getElementById('sliderHour');
+      sliderHour.addEventListener('input', (e) => {
+        state.hour = parseFloat(e.target.value);
+        document.getElementById('valHour').textContent = `${state.hour.toFixed(1)} h`;
+        evaluateNetworkAtCurrentHour();
+        renderScalingChart();
+        renderDielChart();
+      });
+
+      document.getElementById('sliderRmax').addEventListener('input', (e) => {
+        state.rMax = parseFloat(e.target.value);
+        document.getElementById('valRmax').textContent = state.rMax.toFixed(1);
+        generateEcosystem();
+        renderScalingChart();
+        renderDielChart();
+      });
+
+      document.getElementById('sliderAlpha').addEventListener('input', (e) => {
+        state.alpha = parseFloat(e.target.value);
+        document.getElementById('valAlpha').textContent = state.alpha.toFixed(2);
+        generateEcosystem();
+        renderScalingChart();
+        renderDielChart();
+      });
+
+      document.getElementById('sliderDeltaT').addEventListener('input', (e) => {
+        state.deltaT = parseFloat(e.target.value);
+        document.getElementById('valDeltaT').textContent = state.deltaT.toFixed(2);
+        recomputeDielSeries();
+        evaluateNetworkAtCurrentHour();
+        renderDielChart();
+      });
+
+      document.getElementById('sliderNodes').addEventListener('input', (e) => {
+        state.nodeCount = parseInt(e.target.value, 10);
+        document.getElementById('valNodes').textContent = state.nodeCount;
+        generateEcosystem();
+        renderScalingChart();
+        renderDielChart();
+      });
+
+      document.getElementById('sliderSpeed').addEventListener('input', (e) => {
+        state.speed = parseFloat(e.target.value);
+        document.getElementById('valSpeed').textContent = `${state.speed.toFixed(1)}x`;
+      });
+
+      // Poincaré Disk Canvas Hover & Click Node Selection
+      const pCanvas = document.getElementById('poincareCanvas');
+      function findClosestNode(clientX, clientY) {
+        const rect = pCanvas.getBoundingClientRect();
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const R = Math.min(rect.width, rect.height) * 0.44;
+        const mx = clientX - rect.left;
+        const my = clientY - rect.top;
+
+        let bestId = null;
+        let bestDist = 18; // max pixel snap radius
+        for (let i = 0; i < state.nodes.length; i++) {
+          const px = cx + state.nodes[i].ux * R;
+          const py = cy + state.nodes[i].uy * R;
+          const d = Math.hypot(mx - px, my - py);
+          if (d < bestDist) {
+            bestDist = d;
+            bestId = state.nodes[i].id;
+          }
+        }
+        return bestId;
+      }
+
+      pCanvas.addEventListener('mousemove', (e) => {
+        const id = findClosestNode(e.clientX, e.clientY);
+        if (id !== state.hoveredNodeId) {
+          state.hoveredNodeId = id;
+          pCanvas.style.cursor = id !== null ? 'pointer' : 'default';
+          evaluateNetworkAtCurrentHour();
+        }
+      });
+
+      pCanvas.addEventListener('mouseleave', () => {
+        state.hoveredNodeId = null;
+        evaluateNetworkAtCurrentHour();
+      });
+
+      pCanvas.addEventListener('click', (e) => {
+        const id = findClosestNode(e.clientX, e.clientY);
+        if (id !== null) {
+          state.selectedNodeId = id;
+          evaluateNetworkAtCurrentHour();
+        }
+      });
+
+      // Export & Copy buttons
+      document.getElementById('btnExportJSON').addEventListener('click', () => {
+        const payload = {
+          metadata: {
+            project: "Hyperbolic Eco-Net Lab",
+            curvature_K: -1,
+            timestamp_utc: new Date().toISOString(),
+            parameters: {
+              hour: state.hour,
+              rMax: state.rMax,
+              alpha: state.alpha,
+              tMin: state.tMin,
+              deltaT: state.deltaT,
+              nodeCount: state.nodeCount
+            }
+          },
+          nodes: state.nodes,
+          activeEdges: state.activeEdges,
+          dielSeries24h: state.dielSeries
+        };
+        downloadFile('hyperbolic_econet_snapshot.json', JSON.stringify(payload, null, 2), 'application/json');
+      });
+
+      document.getElementById('btnExportCSV').addEventListener('click', () => {
+        const header = 'hour,luminosity_L,T_eff,link_density,giant_component_S1_N,active_edges\n';
+        const rows = state.dielSeries
+          .map(r => `${r.hour},${r.L},${r.Teff},${r.density},${r.giantRatio},${r.activeEdges}`)
+          .join('\n');
+        downloadFile('hyperbolic_econet_diel_series.csv', header + rows, 'text/csv');
+      });
+
+      document.getElementById('btnCopyTree').addEventListener('click', () => {
+        const text = document.getElementById('repoTreeText').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(I18N[state.lang].toastCopied));
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(I18N[state.lang].toastCopied);
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        renderScalingChart();
+        renderDielChart();
+      });
+    }
+
+    function animate(now) {
+      const dt = Math.min(0.1, (now - state.lastFrameTime) / 1000);
+      state.lastFrameTime = now;
+
+      if (state.playing) {
+        state.hour = (state.hour + dt * 1.4 * state.speed) % 24.0;
+        const sliderHour = document.getElementById('sliderHour');
+        sliderHour.value = state.hour.toFixed(1);
+        document.getElementById('valHour').textContent = `${state.hour.toFixed(1)} h`;
+        evaluateNetworkAtCurrentHour();
+        renderScalingChart();
+        renderDielChart();
+      }
+
+      renderPoincareDisk(dt);
+      requestAnimationFrame(animate);
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      generateEcosystem();
+      applyLanguage('es');
+      renderScalingChart();
+      renderDielChart();
+      requestAnimationFrame((t) => {
+        state.lastFrameTime = t;
+        animate(t);
+      });
+    });
+  </script>
+</body>
+</html>
