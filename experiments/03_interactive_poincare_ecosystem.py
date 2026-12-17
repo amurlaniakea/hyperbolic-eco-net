@@ -19,14 +19,14 @@ def main() -> None:
     out_dir = Path("outputs")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    layout = build_ecosystem_layout(n_total=85, r_max=3.8, alpha=1.0, seed=42)
+    layout = build_ecosystem_layout(n_total=75, seed=42)
     rng = np.random.default_rng(7)
 
     fig, ax = plt.subplots(figsize=(7.2, 7.6))
     plt.subplots_adjust(bottom=0.16)
 
     init_t = 12.0
-    g0 = sample_diel_graph(layout, t=init_t, mu=3.1, rng=rng)
+    g0 = sample_diel_graph(layout, t=init_t, rng=rng)
     plot_poincare_ecosystem(
         g0,
         ax=ax,
@@ -39,7 +39,7 @@ def main() -> None:
 
     def on_time_change(val: float) -> None:
         ax.clear()
-        g_t = sample_diel_graph(layout, t=float(val), mu=3.1, rng=rng)
+        g_t = sample_diel_graph(layout, t=float(val), rng=rng)
         lum_v = solar_luminosity(val)
         temp_v = effective_temperature(val)
         plot_poincare_ecosystem(
