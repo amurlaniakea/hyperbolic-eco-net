@@ -1,0 +1,51 @@
+"""Hyperbolic geometry utilities on H^2 (Poincare disk)."""
+
+from __future__ import annotations
+
+import numpy as np
+
+
+def hyperbolic_area(radius: np.ndarray | float) -> np.ndarray | float:
+    """Area of a hyperbolic disk of radius R with curvature K = -1: 2*pi*(cosh(R) - 1)."""
+    return 2.0 * np.pi * (np.cosh(radius) - 1.0)
+
+
+def angular_distance(theta_1: np.ndarray | float, theta_2: np.ndarray | float) -> np.ndarray | float:
+    """Shortest angular separation in [0, pi] on the circle."""
+    delta = np.abs(theta_1 - theta_2)
+    return np.pi - np.abs(np.pi - delta)
+
+
+def hyperbolic_distance(
+    r_1: np.ndarray,
+    theta_1: np.ndarray,
+    r_2: np.ndarray,
+    theta_2: np.ndarray,
+) -> np.ndarray:
+    """Hyperbolic distance x_ij via hyperbolic law of cosines for K = -1."""
+    d_theta = angular_distance(theta_1, theta_2)
+    arg = (
+        np.cosh(r_1) * np.cosh(r_2)
+        - np.sinh(r_1) * np.sinh(r_2) * np.cos(d_theta)
+    )
+    return np.arccosh(np.maximum(1.0, arg))
+
+
+def to_poincare_disk(r: np.ndarray, theta: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Map polar hyperbolic coordinates (r, theta) to Euclidean Poincare disk (x, y)."""
+    rho = np.tanh(0.5 * r)
+    return rho * np.cos(theta), rho * np.sin(theta)
+
+
+def sample_exponential_radii(
+    n_nodes: int,
+    r_max: float,
+    alpha: float = 1.0,
+    rng: np.random.Generator | None = None,
+) -> np.ndarray:
+    """Sample radii in [0, r_max] with density proportional to sinh(alpha * r)."""
+    gen = rng if rng is not None else np.random.default_rng()
+    u = gen.uniform(0.0, 1.0, size=n_nodes)
+    cosh_max = np.cosh(alpha * r_max)
+    arg = 1.0 + u * (cosh_max - 1.0)
+    return np.arccosh(np.maximum(1.0, arg)) / alpha
