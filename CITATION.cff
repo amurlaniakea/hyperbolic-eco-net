@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Si usas este software, cítalo con estos metadatos."
+title: "Hyperbolic Eco-Net Lab"
+type: software
+version: 0.2.0
+date-released: 2026-12-17
+license: AGPL-3.0-or-later
+repository-code: "https://github.com/amurlaniakea/hyperbolic-eco-net"
+url: "https://amurlaniakea.github.io/hyperbolic-eco-net/"
+authors:
+  - family-names: "Sordo Martínez"
+    given-names: "Pedro"
+    email: "amurlaniakea@gmail.com"
+keywords:
+  - hyperbolic geometry
+  - Poincare disk
+  - complex networks
+  - theoretical ecology

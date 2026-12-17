@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eco-hyperbolic"
+version = "0.2.0"
+description = "Hyperbolic (Poincare disk) complex-network lab with a day/night cycle for ecosystem models."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Pedro Sordo Martínez", email = "amurlaniakea@gmail.com" }]
+dependencies = ["numpy>=1.24", "networkx>=3.0", "matplotlib>=3.7"]
+
+[project.urls]
+Homepage = "https://amurlaniakea.github.io/hyperbolic-eco-net/"
+Repository = "https://github.com/amurlaniakea/hyperbolic-eco-net"
+
+[tool.setuptools.packages.find]
+where = ["src"]
