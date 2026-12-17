@@ -114,3 +114,16 @@ def giant_component_fraction(graph: nx.Graph) -> float:
     if n_nodes == 0:
         return 0.0
     return len(max(nx.connected_components(graph), key=len)) / n_nodes
+
+
+def finite_cluster_susceptibility(graph: nx.Graph) -> float:
+    """Percolation susceptibility of the finite clusters: sum(s^2) / sum(s) over all components but the largest.
+
+    Returns 0.0 when the graph has a single component. In finite networks it peaks near the
+    connectivity transition but does not diverge.
+    """
+    sizes = sorted((len(c) for c in nx.connected_components(graph)), reverse=True)
+    if len(sizes) <= 1:
+        return 0.0
+    finite = np.asarray(sizes[1:], dtype=float)
+    return float(np.sum(finite**2) / np.sum(finite))

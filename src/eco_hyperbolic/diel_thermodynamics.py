@@ -73,8 +73,9 @@ def connection_probability(
 ) -> np.ndarray:
     """Fermi-Dirac connection probability 1 / (1 + exp((x_ij - mu) / T)).
 
-    Note: this uses (x - mu)/T, without the factor 1/2 of Krioukov et al. (2010), so T here is
-    not directly comparable with the temperature of that paper. mu may be a scalar or a matrix.
+    Note: this uses (x - mu)/T, without the factor 1/2 of the usual random-hyperbolic-graph
+    convention (x - R)/(2T), so T here is not directly comparable with the temperature in the
+    literature. mu may be a scalar or a matrix.
     """
     temp = max(t_floor, float(t_eff))
     exponent = np.clip((dist_matrix - mu) / temp, -60.0, 60.0)
