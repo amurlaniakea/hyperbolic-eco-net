@@ -94,4 +94,11 @@ Ver `CITATION.cff`. DOI: [10.5281/zenodo.25343460](https://doi.org/10.5281/zenod
 
 ## Licencia
 
-AGPL-3.0-or-later (ver `LICENSE`). © 2026 Pedro Sordo Martínez · [dev.to/magopredator](https://dev.to/magopredator) · «Tecnosfera al servicio de la biosfera».
+**AGPL-3.0-or-later** — Pedro Sordo Martínez (`MagoPredator` · SPAIN) — [`LICENSE`](./LICENSE).
+
+## 📧 Contacto / Contact
+- **Autor**: Pedro Sordo Martínez
+- **e-mail**: amurlaniakea@gmail.com
+- **Blog**: [dev.to/magopredator](https://dev.to/magopredator)
+
+> **«Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»**
